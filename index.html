@@ -767,10 +767,11 @@ const BLE = {
     // tell the sensor what time it is, so its log has real timestamps
     const b = new Uint8Array(5); b[0] = 'T'.charCodeAt(0); new DataView(b.buffer).setUint32(1, Math.floor(Date.now() / 1000), true);
     await this.ch.ctrl.writeValue(b);
+    try { await this.ch.ctrl.writeValue(new Uint8Array(['S'.charCodeAt(0)])); await new Promise(r => setTimeout(r, 300)); } catch (e) { }   // ask for a fresh battery reading
     await this.readStatus();
     this.connected = true;
   },
-  setStatus(dv) { this.status = { records: dv.getUint32(0, true), bootId: dv.getUint16(4, true), millis: dv.getUint32(6, true), mv: dv.getUint16(10, true), flashOk: !!dv.getUint8(12), fw: dv.getUint8(13) }; this.statusAt = Date.now(); if (curView === 'sensor') renderSensor(); },
+  setStatus(dv) { this.status = { records: dv.getUint32(0, true), bootId: dv.getUint16(4, true), millis: dv.getUint32(6, true), mv: dv.getUint16(10, true), flashOk: !!dv.getUint8(12), fw: dv.getUint8(13), gps: dv.byteLength >= 18 ? { state: dv.getUint8(14), used: dv.getUint8(15), heard: dv.getUint8(16), snr: dv.getUint8(17) } : null }; this.statusAt = Date.now(); if (curView === 'sensor') renderSensor(); },
   async readStatus() { this.setStatus(await this.ch.status.readValue()); },
   bootOffset() { return this.status ? this.statusAt - this.status.millis : null; },
   disconnect() { try { this.dev?.gatt?.disconnect(); } catch (e) { } this.connected = false; },
@@ -1104,6 +1105,16 @@ function renderProgress() {
 }
 
 /* ---------- Sensor ---------- */
+// live GPS status (firmware 3+): state 0 searching, 1 fix, 2 no data from the GPS
+function gpsTile(g) {
+  if (!g) return '';
+  const quality = g.snr >= 35 ? 'good' : g.snr >= 25 ? 'OK' : g.snr > 0 ? 'weak' : 'none';
+  let v, sub;
+  if (g.state === 2) { v = '<span class="danger-text">No data</span>'; sub = 'The XIAO isn\'t hearing the GPS: check its wiring and power'; }
+  else if (g.state === 1) { v = '<span style="color:var(--good)">✓ Fix</span>'; sub = `${g.used} satellites used · ${g.heard} heard · best signal ${g.snr} dB`; }
+  else { v = 'Searching'; sub = g.heard ? `Hearing ${g.heard} satellites · best signal ${g.snr} dB (${quality}). Keep it still with open sky.` : 'Hearing no satellites yet. Antenna face up, open sky, give it a few minutes.'; }
+  return `<div class="tile" style="grid-column:1/-1"><div class="k">GPS ${HELP_BTN('gps')}</div><div class="v" style="font-size:22px">${v}</div><div class="note num">${sub}</div></div>`;
+}
 function renderSensor() {
   $('#bleWarn').innerHTML = BLE.supported ? '' : `<div class="warnbox" style="margin:12px 0"><b>Bluetooth isn't available in this browser view.</b> Open Catch as its own page in Chrome or Edge on Android, Windows, Mac or Chromebook. On iPhone, use the free Bluefy browser, since Safari doesn't support Web Bluetooth. Demo sessions, the simulator and GPX import still work here.</div>`;
   $('#btnConnect').disabled = !BLE.supported;
@@ -1113,7 +1124,7 @@ function renderSensor() {
     const st = BLE.status; const pctB = clamp(Math.round((st.mv - 3300) / 900 * 100), 0, 100);
     $('#sState').textContent = BLE.dev?.name || 'CatchSensor'; $('#sDetail').textContent = st.flashOk ? 'Connected. Clock synced.' : 'Connected, but the sensor reports a memory problem.';
     const strokesStored = Math.max(0, st.records); const cap = 131071;
-    $('#sTiles').innerHTML = `<div class="tile"><div class="k">Battery</div><div class="v">${pctB}<span class="u">%, ${(st.mv / 1000).toFixed(2)} V</span></div></div><div class="tile"><div class="k">Stored records</div><div class="v">${strokesStored.toLocaleString('en-GB')}</div></div><div class="tile"><div class="k">Memory used</div><div class="v">${(strokesStored / cap * 100).toFixed(1)}<span class="u">%</span></div></div><div class="tile"><div class="k">On for</div><div class="v">${fmtDur(st.millis + (Date.now() - BLE.statusAt))}</div></div>`;
+    $('#sTiles').innerHTML = `<div class="tile"><div class="k">Battery</div><div class="v">${pctB}<span class="u">%, ${(st.mv / 1000).toFixed(2)} V</span></div></div><div class="tile"><div class="k">Stored records</div><div class="v">${strokesStored.toLocaleString('en-GB')}</div></div><div class="tile"><div class="k">Memory used</div><div class="v">${(strokesStored / cap * 100).toFixed(1)}<span class="u">%</span></div></div><div class="tile"><div class="k">On for</div><div class="v">${fmtDur(st.millis + (Date.now() - BLE.statusAt))}</div></div>${gpsTile(st.gps)}`;
   } else if (!BLE.connected) { $('#sState').textContent = 'Not connected'; $('#sDetail').textContent = 'Give the paddle a shake to wake the sensor (two green blinks), then press Connect.'; }
 }
 $('#btnConnect').onclick = async () => {
@@ -1178,6 +1189,7 @@ const HELP = {
   lr: ['Left vs right', 'Compares your two sides. Stroke time is catch to catch. Blade in water is the share of each stroke the blade spends down. Pull intensity comes from how hard the paddle accelerates, so it shows effort, not exact force. The green zone means within a few percent, which is well balanced.'],
   efficiency: ['Efficiency curve', 'Each dot is 12 strokes: how fast you were rating and how far each stroke carried the boat. Everyone loses some distance per stroke as rate goes up. A flatter line means you keep your length better at high rates, which is the sign of good technique and power.'],
   bests: ['Best efforts', 'Your fastest time over 200 m, 500 m and 1000 m within a session, worked out from GPS speed. PB marks your best of all time. GPS has some error, so treat short distances as a guide.'],
+  gps: ['GPS status', 'Live from the sensor\'s own GPS. "Heard" is how many satellites it can pick up at all; it needs about 4 good ones for a fix. Signal strength: under 25 dB is weak (trees, buildings, antenna facing down), 25 to 35 is OK, over 35 is good. The very first fix can take 5 to 15 minutes; after that it\'s usually under a minute. Wait for "✓ Fix" (or the sensor\'s single blue blink) before you set off.'],
   map: ['Route', 'Your GPS track coloured by stroke rate zone. The first and last 200 m are cut off, so the map never shows where you launch or live.'],
 };
 const HELP_BTN = k => `<button type="button" class="help" data-help="${k}" aria-label="About ${esc((HELP[k] || [''])[0]).toLowerCase()}" aria-expanded="false">?</button>`;

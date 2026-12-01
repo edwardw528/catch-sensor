@@ -503,7 +503,7 @@ nav#nav button,button.primary,button.ghost,button.danger,.btn,.chip,.sess .nm,.m
   </div>
   <div class="card">
     <h3>About and privacy</h3>
-    <p class="note" style="max-width:64ch;margin-top:4px">Without an account, everything stays in this browser on this device. If you sign in, your sessions are also saved to a database in London (Supabase), locked so only your account can read them. GPS is only used while a live session is recording. Route maps hide the first and last 200 m so they don't show where you start or finish. Uploading to Strava sends the full session to Strava, where Strava's own privacy settings apply. There are no ads, cookies or analytics. Deleting your account removes all your sessions from the database.</p>
+    <p class="note" style="max-width:64ch;margin-top:4px">Without an account, everything stays in this browser on this device. If you sign in, your sessions are also saved to a database in London (Supabase), locked so only your account can read them. GPS is only used while a live session is recording. Route maps show your full route, start and finish included, and only you can see them. Uploading to Strava sends the full session, route included, to Strava, where Strava's own privacy settings apply: set up a privacy zone there to hide where you launch. There are no ads, cookies or analytics. Deleting your account removes all your sessions from the database.</p>
   </div>
   <div class="card">
     <div class="lab"><h3>Your data</h3><button type="button" class="help" data-help="data" aria-label="About your data" aria-expanded="false">?</button></div>
@@ -1247,7 +1247,7 @@ function renderSession() {
   <h2>Key takeaways</h2>
   <div class="insights">${['focus', 'good', 'info'].filter(k => A.insights.some(i => i.k === k)).map(k => `<div class="ins-group ${k}"><h3>${{ focus: 'Work on', good: 'Going well', info: 'Also noticed' }[k]}</h3>${A.insights.filter(i => i.k === k).map(i => `<div class="ins"><h4>${esc(i.h)}</h4><p>${esc(i.p)}</p></div>`).join('')}</div>`).join('')}</div>
   <div class="card"><h3>Stroke rate ${HELP_BTN('rate')}</h3><p class="note">Strokes per minute (left and right both count), smoothed over 6 strokes. Shaded areas are the efforts Catch detected.</p><div class="chart" id="cRate"></div></div>
-  ${A.hasGps ? `<div class="card"><h3>Boat speed</h3><p class="note">${speedUnit()}, GPS, smoothed over 6 s</p><div class="chart" id="cSpeed"></div></div>${(s.gps || []).some(p => isFinite(p[2])) ? `<div class="card"><h3>Route ${HELP_BTN('map')}</h3><p class="note">Coloured by stroke rate. The first and last 200 m are hidden for privacy.</p><div class="mapbox" id="cMap"></div><div class="legend">${ZONE_NAMES.map((z, i) => `<span><i style="background:${MAP_COLORS[i]}"></i>${z}</span>`).join('')}</div></div>` : ''}` : `<div class="card"><h3>No speed data for this session</h3><p class="note">Add a .gpx from your GPS watch or Strava (button above) to get splits, distance per stroke and your efficiency curve. In live mode the phone’s GPS is used automatically.</p></div>`}
+  ${A.hasGps ? `<div class="card"><h3>Boat speed</h3><p class="note">${speedUnit()}, GPS, smoothed over 6 s</p><div class="chart" id="cSpeed"></div></div>${(s.gps || []).some(p => isFinite(p[2])) ? `<div class="card"><h3>Route ${HELP_BTN('map')}</h3><p class="note">Coloured by stroke rate. Green dot = start, black dot = finish.</p><div class="mapbox" id="cMap"></div><div class="legend">${ZONE_NAMES.map((z, i) => `<span><i style="background:${MAP_COLORS[i]}"></i>${z}</span>`).join('')}</div></div>` : ''}` : `<div class="card"><h3>No speed data for this session</h3><p class="note">Add a .gpx from your GPS watch or Strava (button above) to get splits, distance per stroke and your efficiency curve. In live mode the phone’s GPS is used automatically.</p></div>`}
   <div class="card"><h3>Efforts ${HELP_BTN('efforts')}</h3>${A.pieces.length ? `<p class="note">Detected where your rate rose clearly above your base pace for 30 s or more.</p><div class="scroll"><table><thead><tr><th>#</th><th>Start</th><th>Time</th>${A.hasGps ? '<th>Dist</th><th>Split</th><th>m/stroke</th>' : ''}<th>Rate</th><th>Rhythm</th><th>L/R timing</th><th>Fade</th></tr></thead><tbody>${A.pieces.map(p => {
       const d = (p.R.dur - p.L.dur) / ((p.L.dur + p.R.dur) / 2);
       const f = p.fade ? (p.fade.dps != null ? p.fade.dps : p.fade.inten) : null;
@@ -1478,7 +1478,7 @@ const HELP = {
   efficiency: ['Efficiency curve', 'Each dot is 12 strokes: how fast you were rating and how far each stroke carried the boat. Everyone loses some distance per stroke as rate goes up. A flatter line means you keep your length better at high rates, which is the sign of good technique and power.'],
   bests: ['Best efforts', 'Your fastest time over 200 m, 500 m and 1000 m within a session, worked out from GPS speed. PB marks your best of all time. GPS has some error, so treat short distances as a guide.'],
   gps: ['GPS status', 'Live from the sensor\'s own GPS. "Heard" is how many satellites it can pick up at all; it needs about 4 good ones for a fix. Signal strength: under 25 dB is weak (trees, buildings, antenna facing down), 25 to 35 is OK, over 35 is good. The very first fix can take 5 to 15 minutes; after that it\'s usually under a minute. Wait for "✓ Fix" (or the sensor\'s single blue blink) before you set off.'],
-  map: ['Route', 'Your GPS track coloured by stroke rate zone. The first and last 200 m are cut off, so the map never shows where you launch or live.'],
+  map: ['Route', 'Your full GPS track coloured by stroke rate zone. Green dot = start, black dot = finish. Only you can see it. If you upload to Strava, set up a privacy zone there so other people can\'t see where you launch.'],
 };
 const HELP_BTN = k => `<button type="button" class="help" data-help="${k}" aria-label="About ${esc((HELP[k] || [''])[0]).toLowerCase()}" aria-expanded="false">?</button>`;
 let openPop = null;
@@ -1510,17 +1510,14 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closePop(); 
 addEventListener('resize', closePop);
 
 /* =====================================================================
-   ROUTE MAP (Leaflet + OpenStreetMap), start/finish 200 m hidden
+   ROUTE MAP (Leaflet + OpenStreetMap), full route with start and finish marked
    ===================================================================== */
 const MAP_COLORS = ['#9aa0a6', '#3987e5', '#1baf7a', '#eda100', '#e34948'];
 function renderMap(el, s, A) {
   if (!window.L) { el.outerHTML = '<p class="note">The map needs an internet connection, and doesn\'t load inside the Claude preview.</p>'; return; }
   const G = (s.gps || []).filter(p => isFinite(p[2]) && isFinite(p[3])).sort((a, b) => a[0] - b[0]);
-  const cum = [0];
-  for (let i = 1; i < G.length; i++) cum.push(cum[i - 1] + haversine(G[i - 1][2], G[i - 1][3], G[i][2], G[i][3]));
-  const total = cum[cum.length - 1] || 0;
-  if (total < 500) { el.outerHTML = '<p class="note">This route is too short to show with the start and finish hidden.</p>'; return; }
-  const keep = G.filter((p, i) => cum[i] >= 200 && cum[i] <= total - 200);
+  if (G.length < 2) { el.outerHTML = '<p class="note">Not enough GPS points to draw a route.</p>'; return; }
+  const keep = G;
   const map = L.map(el, { scrollWheelZoom: false, dragging: !L.Browser.mobile, tap: false });
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
   let cur = null, pts = [];
@@ -1532,6 +1529,9 @@ function renderMap(el, s, A) {
     if (zz !== cur) { draw(); cur = zz; pts = [ll]; }
   }
   draw();
+  const a = keep[0], z = keep[keep.length - 1];
+  L.circleMarker([a[2], a[3]], { radius: 7, color: '#fff', weight: 2, fillColor: '#1baf7a', fillOpacity: 1 }).bindTooltip('Start').addTo(map);
+  L.circleMarker([z[2], z[3]], { radius: 7, color: '#fff', weight: 2, fillColor: '#111', fillOpacity: 1 }).bindTooltip('Finish').addTo(map);
   map.fitBounds(L.latLngBounds(keep.map(p => [p[2], p[3]])), { padding: [16, 16] });
   setTimeout(() => map.invalidateSize(), 60);
 }
@@ -1691,7 +1691,8 @@ async function renderStrava() {
   const el = $('#stravaBody'); if (!el) return;
   if (!STRAVA_AUTO) {
     el.innerHTML = `<p class="note">Open any session and tap <b>Download for Strava</b>. On a phone, choose <b>Save to Files</b> in the menu that pops up. Then:</p>
-      <ol class="steps" style="margin:12px 0 0;max-width:none"><li><span>Go to <a href="https://www.strava.com/upload/select" target="_blank" rel="noopener">strava.com/upload/select</a> (works in a phone browser) and choose the downloaded <b>.tcx</b> file.</span></li><li><span>Set the sport to <b>Kayaking</b>.</span></li><li><span>Tap <b>Copy description</b> in Catch and paste it into the <b>description</b>, then save.</span></li></ol>`;
+      <ol class="steps" style="margin:12px 0 0;max-width:none"><li><span>Go to <a href="https://www.strava.com/upload/select" target="_blank" rel="noopener">strava.com/upload/select</a> (works in a phone browser) and choose the downloaded <b>.tcx</b> file.</span></li><li><span>Set the sport to <b>Kayaking</b>.</span></li><li><span>Tap <b>Copy description</b> in Catch and paste it into the <b>description</b>, then save.</span></li></ol>
+      <p class="warnbox" style="margin-top:12px;font-size:13px"><b>Privacy:</b> uploads include your full route, start and finish too. Set up a privacy zone in Strava (Settings → Privacy Controls → Map Visibility) to hide where you launch.</p>`;
     return;
   }
   if (!Cloud.available || !Cloud.user) { el.innerHTML = '<p class="note">Sign in above first. Strava needs an account so your connection can be kept safely on the server.</p>'; return; }
@@ -1809,6 +1810,7 @@ function stravaSteps(text, how) {
       <li><span>Tap <b>Open Strava upload</b>, then <b>Choose file</b> and pick the <b>catch-….tcx</b> file ${where}.</span></li>
       <li><span>Set the sport to <b>Kayaking</b>, paste into the <b>description</b>, and save.</span></li>
     </ol>
+    <p class="warnbox" style="margin:0 0 12px;font-size:13px"><b>Privacy:</b> the file contains your full route, including where you start and finish. To hide those on Strava, set up a privacy zone: Strava → Settings → Privacy Controls → Map Visibility.</p>
     <div class="row" style="justify-content:flex-end;flex-wrap:wrap"><button class="ghost" id="mNo">Done</button><button class="ghost" id="mCopy">Copy description</button><a class="btn primary" id="mOpen" href="https://www.strava.com/upload/select" target="_blank" rel="noopener" style="text-decoration:none;color:#fff;background:#fc4c02;border-color:#fc4c02">Open Strava upload</a></div>
     <textarea id="mText" readonly hidden style="margin-top:10px;min-height:140px;font-size:13px"></textarea>`;
   $('#mText').value = text;

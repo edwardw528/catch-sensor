@@ -3,14 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://cdn.jsdelivr.net https://*.tile.openstreetmap.org https://tile.openstreetmap.org; connect-src 'self' https://goulaxtxmxahnoreqmxr.supabase.co wss://goulaxtxmxahnoreqmxr.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'">
+<meta name="referrer" content="no-referrer">
 <title>Catch — paddle stroke analytics</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" crossorigin="anonymous"></script>
 <style>
 :root{
   color-scheme: light;
-  --bg:#ffffff; --card:#ffffff; --line:#e4e4e4; --grid:#efefef;
+  --bg:#ffffff; --card:#ffffff; --line:rgba(0,0,0,.11); --grid:rgba(0,0,0,.06);
   --text:#111111; --text2:#555555; --muted:#8a8a8a;
   --L:#2a78d6; --R:#eb6834; --rate:#6250d6; --speed:#1baf7a;
   --band:rgba(98,80,214,.09); --target:rgba(27,175,122,.12);
@@ -18,17 +22,23 @@
   --z1:#e1ddf8; --z2:#b8aff0; --z3:#8f80e3; --z4:#6250d6; --z5:#3d2e9a;
   --btn:#0b0b0b; --btn-text:#ffffff; --danger:#c0392b;
   --radius:14px;
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --shadow:0 1px 1px rgba(0,0,0,.04),0 3px 6px rgba(0,0,0,.05),0 10px 24px rgba(0,0,0,.08);
+  --shadow-lg:0 1px 2px rgba(0,0,0,.05),0 6px 12px rgba(0,0,0,.07),0 20px 44px rgba(0,0,0,.14);
+  --r-box:18px; --p-box:16px;
 }
 @media (prefers-color-scheme: dark){
   :root{
     color-scheme: dark;
-    --bg:#121212; --card:#121212; --line:#2e2e2e; --grid:#232323;
+    --bg:#121212; --card:#121212; --line:rgba(255,255,255,.13); --grid:rgba(255,255,255,.07);
     --text:#f0f0f0; --text2:#bdbdbd; --muted:#8c8c8c;
     --L:#3987e5; --R:#d95926; --rate:#9085e9; --speed:#199e70;
     --band:rgba(144,133,233,.13); --target:rgba(25,158,112,.18);
     --good:#5fd08f; --good-bg:#15291d; --warn:#f0b354; --warn-bg:#2e2310; --info:#d8d7d0; --info-bg:#232321;
     --z1:#2c2850; --z2:#463d85; --z3:#6a5dc0; --z4:#9085e9; --z5:#c4bdf5;
     --btn:#f0efec; --btn-text:#0b0b0b; --danger:#ff6b5b;
+    --shadow:0 1px 1px rgba(0,0,0,.3),0 3px 6px rgba(0,0,0,.3),0 10px 24px rgba(0,0,0,.35);
+    --shadow-lg:0 1px 2px rgba(0,0,0,.35),0 6px 12px rgba(0,0,0,.4),0 20px 44px rgba(0,0,0,.5);
   }
 }
 *{box-sizing:border-box}
@@ -123,7 +133,7 @@ td{padding:8px;border-bottom:1px solid var(--grid);white-space:nowrap}
 .opts{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--text2);margin-top:6px}
 .opts label{display:flex;gap:6px;align-items:center;cursor:pointer}
 .form{display:grid;grid-template-columns:200px 1fr;gap:12px 16px;align-items:center}
-.form input[type=number],.form input[type=text],.form select{padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);width:100%;max-width:220px}
+.form input[type=number],.form input[type=text],.form select{padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);width:100%;max-width:260px}
 .zin{display:flex;gap:6px;flex-wrap:wrap}
 .zin input{width:70px!important}
 textarea{width:100%;min-height:70px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);resize:vertical}
@@ -169,6 +179,150 @@ select.inp{max-width:100%}
   .lr{grid-template-columns:96px 1fr}
   .sel2{grid-template-columns:1fr}
 }
+
+/* ===== UI polish ===== */
+/* tabular numbers everywhere numbers change */
+body{font-variant-numeric:tabular-nums}
+/* balanced headlines, tidy paragraphs, readable line length */
+h1,h2,h3,h4,.empty h2{text-wrap:balance}
+p{text-wrap:pretty}
+p.sub,.card>p.note,.card p.note,.warnbox,.empty p{max-width:62ch}
+.empty p{margin-left:auto;margin-right:auto}
+/* tactile buttons with a strong ease-out */
+button,.btn{transition:transform .16s var(--ease-out),background-color .2s var(--ease-out),opacity .2s var(--ease-out)}
+button:not(:disabled):active,.btn:active{transform:scale(.97)}
+/* selected states */
+nav#nav button{transition:background-color .2s var(--ease-out),color .2s var(--ease-out),transform .16s var(--ease-out)}
+nav#nav button:not(.on):hover{background:var(--info-bg);color:var(--text)}
+.sess.sel{background:var(--info-bg);box-shadow:inset 3px 0 0 var(--rate)}
+.rpe button{transition:background-color .15s var(--ease-out),transform .16s var(--ease-out)}
+/* labels above inputs */
+.form{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px 28px;align-items:start}
+.field{display:flex;flex-direction:column;gap:6px}
+.field .lab label,.flabel{font-size:13.5px;font-weight:600;color:var(--text)}
+.flabel{display:block;margin:12px 0 6px}
+.field .note{margin-top:2px}
+/* explain disabled buttons */
+.zin{align-items:center}
+@media (min-width:761px){.why.sw{text-align:right}}
+.why{display:block;font-size:12.5px;color:var(--text2);margin-top:6px}
+.why:empty{display:none}
+/* separated destructive actions */
+.danger-zone{margin-top:28px;border:1px solid color-mix(in srgb,var(--danger) 35%,transparent);border-radius:var(--radius);padding:14px 16px}
+.danger-zone h3{color:var(--danger)}
+.danger-zone .note{margin:2px 0 10px}
+/* teaching empty state */
+.steps{list-style:none;counter-reset:st;padding:0;margin:18px auto 0;max-width:420px;text-align:left;display:grid;gap:10px}
+.steps li{counter-increment:st;display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;color:var(--text2);font-size:14.5px}
+.steps li::before{content:counter(st);width:24px;height:24px;border-radius:50%;background:var(--text);color:var(--bg);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:-1px}
+.steps b{color:var(--text)}
+/* progress */
+.progress div{transition:width .35s var(--ease-out)}
+.progress.indet div{width:35%!important;animation:indet 1.2s var(--ease-out) infinite}
+@keyframes indet{from{transform:translateX(-100%)}to{transform:translateX(290%)}}
+/* layered shadows + concentric radius (inner radius = outer radius - padding) */
+.pop{box-shadow:var(--shadow-lg);border-radius:var(--r-box);padding:var(--p-box)}
+#modal .box{border-radius:var(--r-box);padding:var(--p-box);box-shadow:var(--shadow-lg)}
+#modal .box .inp,#modal .box .warnbox{border-radius:max(4px,calc(var(--r-box) - var(--p-box)))}
+.warnbox{border-radius:var(--r-box);padding:12px 14px}
+.zbar{border-radius:8px;padding:0}
+.mapbox{box-shadow:var(--shadow)}
+#toast{box-shadow:var(--shadow-lg)}
+@media (max-width:760px){nav#nav{box-shadow:0 -1px 0 var(--line),0 -6px 18px rgba(0,0,0,.06);border-top:0}}
+/* origin-aware popover + modal + toast motion */
+.pop{transform:scale(.94);opacity:0;transition:transform .2s var(--ease-out),opacity .16s var(--ease-out)}
+.pop.in{transform:none;opacity:1}
+#modal{opacity:0;transition:opacity .18s var(--ease-out)}
+#modal.in{opacity:1}
+#modal .box{transform:translateY(8px) scale(.97);transition:transform .24s var(--ease-out)}
+#modal.in .box{transform:none}
+#modal{padding-bottom:8vh}   /* optical centring: sits a touch above true centre */
+#toast{transition:opacity .2s var(--ease-out),transform .28s var(--ease-out);transform:translate(-50%,10px)}
+#toast.in{transform:translate(-50%,0)}
+/* optical centring of small glyphs */
+.help{padding-top:1px}
+.brand svg{margin-top:1px}
+/* masked scroll edges on sideways-scrolling tables */
+.scroll{--fl:0px;--fr:0px;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%)}
+.scroll.ml{--fl:28px}.scroll.mr{--fr:28px}
+
+/* ===== Colour theme: lake-water blues + violet ===== */
+:root{
+  --brand:#5b47e0; --brand2:#0ea5b7; --brand-soft:#eeebff; --teal-soft:#e2f6f8;
+  --bg:#f3f5fb; --card:#ffffff; --btn:#5b47e0; --btn-text:#ffffff;
+  --grad:linear-gradient(135deg,#5b47e0 0%,#2f7fe6 55%,#0ea5b7 100%);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --brand:#9a8cff; --brand2:#3fd0de; --brand-soft:#262245; --teal-soft:#123138;
+    --bg:#0d0f1c; --card:#171a2c; --btn:#7b6af0; --btn-text:#ffffff;
+    --grad:linear-gradient(135deg,#6d5cf0 0%,#3a86ea 55%,#18b4c4 100%);
+  }
+}
+/* header: gradient bar with white brand */
+header.top{background:var(--grad);border-bottom:0;color:#fff;box-shadow:var(--shadow)}
+header.top .brand{color:#fff}
+header.top .pill{color:rgba(255,255,255,.85)!important;background:rgba(255,255,255,.16);padding:5px 11px;border-radius:999px}
+header.top .pill::before{content:"";width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.55)}
+body.ble-on header.top .pill::before{background:#7dffb6;box-shadow:0 0 0 3px rgba(125,255,182,.25)}
+nav#nav button{color:rgba(255,255,255,.82)}
+nav#nav button:not(.on):hover{background:rgba(255,255,255,.14);color:#fff}
+nav#nav button.on{background:#fff;color:var(--brand)}
+@media (max-width:760px){
+  nav#nav{background:var(--card)}
+  nav#nav button{color:var(--text2)}
+  nav#nav button:not(.on):hover{background:var(--brand-soft);color:var(--brand)}
+  nav#nav button.on{background:var(--brand);color:#fff}
+}
+/* real cards instead of hairlines */
+.card{background:var(--card);border:1px solid var(--line);border-top:1px solid var(--line);border-radius:var(--r-box);padding:18px 18px 16px;margin:0 0 14px;box-shadow:var(--shadow)}
+.grid2{gap:0 14px}
+.grid2>.card{margin:0 0 14px}
+h1{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content}
+.card h3{color:var(--text)}
+/* buttons */
+button.primary{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 1px 1px rgba(0,0,0,.06),0 4px 12px color-mix(in srgb,var(--brand) 35%,transparent)}
+button.ghost,.btn.ghost{background:var(--card);border-color:color-mix(in srgb,var(--brand) 25%,var(--line));color:var(--brand)}
+button.ghost.danger-text,.danger-zone button{color:var(--danger)!important;border-color:color-mix(in srgb,var(--danger) 35%,transparent)}
+.help{border-color:color-mix(in srgb,var(--brand) 30%,transparent);background:var(--brand-soft);color:var(--brand)}
+.help:hover,.help[aria-expanded=true]{border-color:var(--brand);color:var(--brand)}
+/* live metrics + tiles as coloured tiles */
+.metrics{gap:12px}
+.metric{border:0;border-radius:var(--r-box);padding:14px 16px;background:var(--card);box-shadow:var(--shadow)}
+.metric.hero:first-child{background:linear-gradient(135deg,var(--brand-soft),var(--card))}
+.metric.hero:first-child .v{color:var(--brand)}
+.metric.hero:nth-child(2){background:linear-gradient(135deg,var(--teal-soft),var(--card))}
+.metric.hero:nth-child(2) .v{color:var(--brand2)}
+.tiles{gap:12px}
+.tile{background:var(--bg);border-radius:max(6px,calc(var(--r-box) - 6px));padding:12px 14px}
+.tile:nth-child(4n+1) .v{color:var(--brand)} .tile:nth-child(4n+2) .v{color:var(--brand2)} .tile:nth-child(4n+3) .v{color:var(--R)} .tile:nth-child(4n+4) .v{color:var(--speed)}
+/* sessions as cards */
+.list{border-top:0;gap:10px}
+.sess{background:var(--card);border:1px solid var(--line);border-radius:var(--r-box);padding:14px 16px;box-shadow:var(--shadow)}
+.sess:hover{background:var(--card);border-color:color-mix(in srgb,var(--brand) 40%,var(--line))}
+.sess.sel{background:var(--brand-soft);box-shadow:var(--shadow),inset 4px 0 0 var(--brand)}
+.sess .st b{color:var(--brand)}
+.chip{background:var(--teal-soft);color:var(--brand2);padding:3px 9px;border-radius:999px;font-weight:600;font-size:12px}
+.steps li::before{background:var(--grad);color:#fff}
+.progress div{background:var(--grad)}
+.rpe button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.empty{background:linear-gradient(160deg,var(--brand-soft),var(--card) 60%)}
+.danger-zone{background:color-mix(in srgb,var(--danger) 5%,var(--card))}
+.warnbox{background:var(--warn-bg)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--brand);outline-offset:1px;border-color:transparent}
+input[type=checkbox]{accent-color:var(--brand)}
+
+/* ===== Paddle UK type: Figtree 900 headings, Inter body ===== */
+:root{--f-head:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;--f-body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html,body{font-family:var(--f-body)}
+h1,h2,h3,h4,.brand,.empty h2,.pop b,#modal h3{font-family:var(--f-head);font-weight:900;letter-spacing:-.01em}
+h1{font-size:32px;line-height:1.05}
+.brand{font-size:21px;font-style:italic}
+nav#nav button,button.primary,button.ghost,button.danger,.btn,.chip,.sess .nm,.metric .k,.tile .k,.danger-zone h3,.steps b{font-family:var(--f-head);font-weight:800}
+.sess .nm{font-weight:900;font-size:17px}
+/* numbers stay in Inter so the digits keep equal widths (tabular) */
+.metric .v,.tile .v,.sess .st,table{font-family:var(--f-body);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -240,16 +394,19 @@ select.inp{max-width:100%}
     <div class="row between">
       <div><h3 id="sState">Not connected</h3><p class="note" id="sDetail">Give the paddle a shake to wake the sensor (two green blinks), then press Connect.</p></div>
       <div class="row">
-        <button class="primary" id="btnConnect">Connect</button>
         <button class="ghost" id="btnDisconnect" hidden>Disconnect</button>
+        <button class="primary" id="btnConnect" aria-describedby="whyConnect">Connect</button>
+        <button class="primary" id="btnSync" hidden aria-describedby="whySync">Sync sessions</button>
       </div>
     </div>
-    <div class="tiles" id="sTiles" hidden></div>
-    <div class="row" id="sActions" hidden>
-      <button class="primary" id="btnSync">Sync sessions</button>
-      <button class="ghost danger-text" id="btnErase">Clear sensor memory</button>
-    </div>
+    <p class="why sw" id="whyConnect"></p><p class="why sw" id="whySync"></p>
     <div id="syncProg" hidden><div class="progress"><div id="syncBar"></div></div><p class="note num" id="syncTxt"></p></div>
+    <div class="tiles" id="sTiles" hidden></div>
+    <div class="danger-zone" id="sDanger" hidden>
+      <h3>Danger zone</h3>
+      <p class="note">Wipes every stroke stored on the sensor. Sync first, or unsynced paddles are lost for good.</p>
+      <button class="ghost danger-text" id="btnErase" aria-describedby="whyErase">Clear sensor memory</button><span class="why" id="whyErase"></span>
+    </div>
   </div>
   <div class="card">
     <h3>Build your sensor</h3>
@@ -282,12 +439,12 @@ select.inp{max-width:100%}
   <div class="card">
     <h3>Paddling</h3>
     <div class="form" style="margin-top:12px">
-      <div class="lab"><label for="setName">Your name</label><button type="button" class="help" data-help="name" aria-label="About your name" aria-expanded="false">?</button></div><input type="text" id="setName" placeholder="Optional">
-      <div class="lab"><label for="setSwap">Swap left and right</label><button type="button" class="help" data-help="swap" aria-label="About swapping left and right" aria-expanded="false">?</button></div><div><input type="checkbox" id="setSwap"></div>
-      <div class="lab"><label>Rate zones (spm)</label><button type="button" class="help" data-help="zones" aria-label="About rate zones" aria-expanded="false">?</button></div><div><div class="zin" id="setZones"></div><p class="note">Recovery | Endurance | Tempo | Threshold | Race</p></div>
-      <div class="lab"><label>Target rate (live)</label><button type="button" class="help" data-help="target" aria-label="About the target rate" aria-expanded="false">?</button></div><div class="zin"><input type="number" id="setTlo" aria-label="Target from"> <span class="note">to</span> <input type="number" id="setThi" aria-label="Target to"> <span class="note">spm</span></div>
-      <div class="lab"><label for="setUnits">Speed units</label><button type="button" class="help" data-help="units" aria-label="About speed units" aria-expanded="false">?</button></div><select id="setUnits"><option value="kmh">km/h</option><option value="mps">m/s</option></select>
-      <div class="lab"><label for="setGap">Split sessions after</label><button type="button" class="help" data-help="gap" aria-label="About splitting sessions" aria-expanded="false">?</button></div><div class="zin"><input type="number" id="setGap" min="1" max="120"> <span class="note">minutes stopped</span></div>
+      <div class="field"><div class="lab"><label for="setName">Your name</label><button type="button" class="help" data-help="name" aria-label="About your name" aria-expanded="false">?</button></div><input type="text" id="setName" class="inp" placeholder="Optional"></div>
+      <div class="field"><div class="lab"><label for="setUnits">Speed units</label><button type="button" class="help" data-help="units" aria-label="About speed units" aria-expanded="false">?</button></div><select id="setUnits" class="inp"><option value="kmh">km/h</option><option value="mps">m/s</option></select></div>
+      <div class="field"><div class="lab"><label>Target rate (live)</label><button type="button" class="help" data-help="target" aria-label="About the target rate" aria-expanded="false">?</button></div><div class="zin"><input type="number" class="inp" id="setTlo" aria-label="Target from"> <span class="note">to</span> <input type="number" class="inp" id="setThi" aria-label="Target to"> <span class="note">spm</span></div></div>
+      <div class="field"><div class="lab"><label for="setGap">Split sessions after</label><button type="button" class="help" data-help="gap" aria-label="About splitting sessions" aria-expanded="false">?</button></div><div class="zin"><input type="number" class="inp" id="setGap" min="1" max="120"> <span class="note">minutes stopped</span></div></div>
+      <div class="field" style="grid-column:1/-1"><div class="lab"><label>Rate zones (spm)</label><button type="button" class="help" data-help="zones" aria-label="About rate zones" aria-expanded="false">?</button></div><div class="zin" id="setZones"></div><p class="note">Recovery | Endurance | Tempo | Threshold | Race</p></div>
+      <div class="field" style="grid-column:1/-1"><label style="display:flex;gap:8px;align-items:center;font-weight:600;font-size:13.5px"><input type="checkbox" id="setSwap"> Swap left and right</label><p class="note">Tick this if Catch calls your left strokes right ones. <button type="button" class="help" data-help="swap" aria-label="About swapping left and right" aria-expanded="false">?</button></p></div>
     </div>
   </div>
   <div class="card">
@@ -301,6 +458,10 @@ select.inp{max-width:100%}
       <label class="btn ghost">Import backup<input type="file" id="inBackup" accept=".json,application/json" hidden></label>
       <button class="ghost" id="btnDemoAdd">Add demo sessions</button>
       <button class="ghost" id="btnDemoDel">Remove demo sessions</button>
+    </div>
+    <div class="danger-zone">
+      <h3>Danger zone</h3>
+      <p class="note">Removes every session stored in this browser. Export a backup first if you're not signed in.</p>
       <button class="ghost danger-text" id="btnWipe">Clear this device</button>
     </div>
   </div>
@@ -328,13 +489,13 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 
-function toast(msg, ms = 2600) { const t = $('#toast'); t.textContent = msg; t.style.opacity = 1; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.opacity = 0, ms); }
+function toast(msg, ms = 2600) { const t = $('#toast'); t.textContent = msg; t.style.opacity = 1; t.classList.add('in'); clearTimeout(toast.h); toast.h = setTimeout(() => { t.style.opacity = 0; t.classList.remove('in'); }, ms); }
 function confirmBox(title, body, okLabel = 'OK', danger = false) {
   return new Promise(res => {
     const m = $('#modal');
     $('#modalBox').innerHTML = `<h3>${esc(title)}</h3><p class="note" style="margin:8px 0 16px">${body}</p><div class="row" style="justify-content:flex-end"><button class="ghost" id="mNo">Cancel</button><button class="${danger ? 'danger' : 'primary'}" id="mYes">${esc(okLabel)}</button></div>`;
-    m.style.display = 'flex';
-    const done = v => { m.style.display = 'none'; res(v); };
+    m.style.display = 'flex'; requestAnimationFrame(() => m.classList.add('in'));
+    const done = v => { m.classList.remove('in'); setTimeout(() => { if (!m.classList.contains('in')) m.style.display = 'none'; }, 180); res(v); };
     $('#mNo').onclick = () => done(false); $('#mYes').onclick = () => done(true);
   });
 }
@@ -353,8 +514,36 @@ const DEFAULTS = { name: '', swap: false, zones: [60, 80, 95, 110], target: [100
 const ZONE_NAMES = ['Recovery', 'Endurance', 'Tempo', 'Threshold', 'Race'];
 let settings = { ...DEFAULTS };
 let settingsVer = 0;
-try { const s = JSON.parse(localStorage.getItem('catch-settings') || 'null'); if (s) settings = { ...DEFAULTS, ...s }; } catch (e) { }
+try { const s = JSON.parse(localStorage.getItem('catch-settings') || 'null'); if (s) settings = cleanSettings(s); } catch (e) { }
 function saveSettings() { settingsVer++; anCache.clear(); try { localStorage.setItem('catch-settings', JSON.stringify(settings)); } catch (e) { } }
+
+/* ---------- input cleaning: anything from a file, the database or old storage is untrusted ---------- */
+function num(v, d = 0) { const n = +v; return Number.isFinite(n) ? n : d; }
+function cleanSettings(x) {
+  const o = { ...DEFAULTS };
+  if (!x || typeof x !== 'object') return o;
+  o.name = String(x.name ?? '').slice(0, 60);
+  o.swap = !!x.swap;
+  o.units = x.units === 'mps' ? 'mps' : 'kmh';
+  o.gapMin = clamp(num(x.gapMin, 5), 1, 120);
+  if (Array.isArray(x.zones) && x.zones.length === 4 && x.zones.every(v => Number.isFinite(+v))) { const z = x.zones.map(v => clamp(Math.round(num(v)), 1, 250)); if (z.every((v, i) => !i || v > z[i - 1])) o.zones = z; }
+  if (Array.isArray(x.target) && x.target.length === 2 && x.target.every(v => Number.isFinite(+v))) { const t = x.target.map(v => clamp(Math.round(num(v)), 1, 250)); if (t[0] < t[1]) o.target = t; }
+  return o;
+}
+function cleanSession(x) {
+  if (!x || typeof x !== 'object' || !Array.isArray(x.strokes)) return null;
+  const strokes = x.strokes.filter(Array.isArray).slice(0, 300000).map(a => a.slice(0, 8).map(v => num(v)));
+  if (!strokes.length) return null;
+  const gps = Array.isArray(x.gps) ? x.gps.filter(Array.isArray).slice(0, 200000).map(a => a.slice(0, 4).map(v => num(v, NaN))) : [];
+  const id = String(x.id ?? '').replace(/[^\w.-]/g, '').slice(0, 64) || uid();
+  return {
+    id, name: String(x.name ?? 'Session').slice(0, 120), start: num(x.start, strokes[0][0]), end: num(x.end, strokes[strokes.length - 1][0]),
+    source: ['sensor', 'live', 'demo'].includes(x.source) ? x.source : 'sensor', timeKnown: !!x.timeKnown,
+    notes: String(x.notes ?? '').slice(0, 5000), rpe: Number.isInteger(x.rpe) && x.rpe >= 1 && x.rpe <= 10 ? x.rpe : null,
+    strokes, gps, gpsShift: num(x.gpsShift), stravaId: x.stravaId != null && /^\d{1,20}$/.test(String(x.stravaId)) ? String(x.stravaId) : null,
+    updatedAt: num(x.updatedAt, Date.now()), cloud: !!x.cloud, dirty: !!x.dirty,
+  };
+}
 
 /* ---------- storage (IndexedDB, falls back to memory) ---------- */
 const Store = {
@@ -749,7 +938,21 @@ function parseRec(dv, o) {
   if (type === REC.GPS) { r.spd = dv.getUint8(o + 1) / 20; r.lat = dv.getInt32(o + 8, true) / 1e7; r.lon = dv.getInt32(o + 12, true) / 1e7; }   // firmware v2: sensor GPS
   return r;
 }
+const errMsg = e => (e && (e.message || e.name)) || (e != null && String(e) !== 'undefined' ? String(e) : 'the sensor didn\u2019t answer (try again, or reconnect)');
+// errFix: what went wrong + what to do about it
+function errFix(e, what = 'That') {
+  const m = (e && (e.message || '')) + ' ' + (e && e.name || '');
+  if (/NotFound/i.test(m) && /cancel/i.test(m)) return 'No sensor chosen. Tap Connect again and pick \u201cCatchSensor\u201d from the list.';
+  if (/NotFound/i.test(m)) return 'No sensor found. Shake the paddle to wake it (two green blinks), hold your phone within a metre, then tap Connect.';
+  if (/Security/i.test(m)) return 'This browser view blocks Bluetooth. Open Catch as its own page (see the note above).';
+  if (/disconnect|GATT|Network/i.test(m)) return `${what} failed because the sensor dropped out. It may have gone to sleep or out of range: shake it, keep the phone close, tap Connect, then try again.`;
+  if (/timed? ?out|didn\u2019t answer/i.test(m) || !m.trim()) return `${what} failed: the sensor didn\u2019t answer. Disconnect, shake the sensor to wake it, reconnect and try again.`;
+  if (/NotSupported/i.test(m)) return 'This sensor\u2019s firmware is too old for that. Update it to CatchSensor v2.1.';
+  return `${what} failed (${errMsg(e)}). Disconnect, reconnect and try again.`;
+}
 const BLE = {
+  q: Promise.resolve(),
+  op(fn) { const r = this.q.then(fn, fn); this.q = r.catch(() => { }); return r; },   // one Bluetooth operation at a time
   dev: null, ch: {}, status: null, statusAt: 0, connected: false, dump: null, liveHandler: null,
   supported: !!(navigator.bluetooth && navigator.bluetooth.requestDevice),
   async connect() {
@@ -772,7 +975,7 @@ const BLE = {
     this.connected = true;
   },
   setStatus(dv) { this.status = { records: dv.getUint32(0, true), bootId: dv.getUint16(4, true), millis: dv.getUint32(6, true), mv: dv.getUint16(10, true), flashOk: !!dv.getUint8(12), fw: dv.getUint8(13), gps: dv.byteLength >= 18 ? { state: dv.getUint8(14), used: dv.getUint8(15), heard: dv.getUint8(16), snr: dv.getUint8(17) } : null }; this.statusAt = Date.now(); if (curView === 'sensor') renderSensor(); },
-  async readStatus() { this.setStatus(await this.ch.status.readValue()); },
+  async readStatus() { this.setStatus(await this.op(() => this.ch.status.readValue())); },
   bootOffset() { return this.status ? this.statusAt - this.status.millis : null; },
   disconnect() { try { this.dev?.gatt?.disconnect(); } catch (e) { } this.connected = false; },
   onData(dv) {
@@ -792,7 +995,11 @@ const BLE = {
       try { await this.ch.ctrl.writeValue(new Uint8Array(['D'.charCodeAt(0)])); } catch (e) { d.fail(e); }
     });
   },
-  async erase() { await this.ch.ctrl.writeValue(new TextEncoder().encode('ERAS')); setTimeout(() => this.readStatus().catch(() => { }), 4000); },
+  async erase() {
+    const send = () => this.op(() => this.ch.ctrl.writeValue(new TextEncoder().encode('ERAS')));
+    try { await send(); } catch (e) { await new Promise(r => setTimeout(r, 600)); await send(); }   // one retry
+    setTimeout(() => this.readStatus().catch(() => { }), 25000);   // erasing the chip takes ~20 s
+  },
 };
 
 function existingKeys() { const k = new Set(); for (const s of sessions) for (const x of s.strokes) if (x[7] != null) k.add(x[7]); return k; }
@@ -913,22 +1120,30 @@ function updateLive() {
 /* =====================================================================
    VIEWS
    ===================================================================== */
-let curView = 'sessions', curSession = null;
+let curView = 'sessions', curSession = null, lastOpened = null;
+const scrollMem = {};
 function show(v) {
+  const from = curView; scrollMem[from] = scrollY;
   curView = v; $$('main > section').forEach(s => s.hidden = s.id !== 'view-' + v);
   $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.view === v || ((v === 'session' || v === 'compare') && b.dataset.view === 'sessions')));
   if (v === 'sessions') renderSessions(); if (v === 'progress') renderProgress(); if (v === 'sensor') renderSensor(); if (v === 'settings') renderSettings(); if (v === 'live') updateLive(); if (v === 'compare') renderCompare(); closePop();
-  window.scrollTo(0, 0);
+  // come back to the list exactly where you left it; everything else opens at the top
+  const keep = v === 'sessions' && (from === 'session' || from === 'compare');
+  requestAnimationFrame(() => { window.scrollTo(0, keep ? (scrollMem.sessions || 0) : 0); maskScrolls(); });
 }
+// masked scroll edges: fade only the side that has more content
+function maskScrolls() { $$('.scroll').forEach(el => { const f = () => { el.classList.toggle('ml', el.scrollLeft > 2); el.classList.toggle('mr', el.scrollLeft + el.clientWidth < el.scrollWidth - 2); }; if (!el.dataset.mk) { el.dataset.mk = 1; el.addEventListener('scroll', f, { passive: true }); } f(); }); }
+addEventListener('resize', () => maskScrolls());
 $$('#nav button').forEach(b => b.onclick = () => show(b.dataset.view));
-function updatePill() { $('#pill').style.color = BLE.connected ? 'var(--good)' : ''; $('#pillText').textContent = BLE.connected ? 'Sensor connected' : 'No sensor'; }
+new MutationObserver(() => { $$('#nav button').forEach(b => b.classList.contains('on') ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); }).observe($('#nav'), { subtree: true, attributes: true, attributeFilter: ['class'] });
+function updatePill() { document.body.classList.toggle('ble-on', !!BLE.connected); $('#pillText').textContent = BLE.connected ? 'Sensor connected' : 'No sensor'; }
 const srcLabel = s => ({ sensor: 'Synced from sensor', live: 'Recorded live', demo: 'Demo session' }[s.source] || s.source);
 
 /* ---------- Sessions list ---------- */
 function renderSessions() {
   const v = $('#view-sessions');
   if (!sessions.length) {
-    v.innerHTML = `<p class="note" id="syncLine" style="margin-top:8px">${Cloud.statusHtml()}</p><div class="card empty"><h2>No sessions yet</h2><p class="sub">Go paddling with your sensor and sync it on the Sensor tab, or start a live session.<br>Want to look around first? Load some example sessions.</p><div class="row" style="justify-content:center;margin-top:18px"><button class="primary" id="eDemo">Load demo sessions</button><button class="ghost" id="eLive">Try the live simulator</button></div></div>`;
+    v.innerHTML = `<p class="note" id="syncLine" style="margin-top:8px">${Cloud.statusHtml()}</p><div class="card empty"><h2>No sessions yet</h2><p class="sub">Here's how to get your first one:</p><ol class="steps"><li><span><b>Wake the sensor</b>: pick up the paddle and give it a shake (two green blinks).</span></li><li><span><b>Paddle</b>: at least 30 strokes. Every stroke flashes green and is saved on the sensor.</span></li><li><span><b>Sync</b>: back on land, open the Sensor tab, tap Connect, then Sync sessions.</span></li></ol><p class="note" style="margin-top:16px">Want to look around first? Load some example sessions.</p><div class="row" style="justify-content:center;margin-top:18px"><button class="primary" id="eDemo">Load demo sessions</button><button class="ghost" id="eLive">Try the live simulator</button></div></div>`;
     $('#eDemo').onclick = async () => { await addDemoSessions(); renderSessions(); };
     wireSyncLine();
     $('#eLive').onclick = () => { $('#optSim').checked = true; show('live'); };
@@ -937,14 +1152,14 @@ function renderSessions() {
   const list = [...sessions].sort((a, b) => b.start - a.start);
   v.innerHTML = `<div class="row between"><h1>Sessions</h1><div class="row"><span class="note">${list.length} session${list.length > 1 ? 's' : ''}</span>${list.length > 1 ? '<button class="ghost" id="cmpOpen">Compare</button>' : ''}</div></div><p class="note" id="syncLine">${Cloud.statusHtml()}</p><div class="list" style="margin-top:14px">${list.map(s => {
     const A = analyze(s), W = A.whole;
-    return `<button class="sess" data-id="${esc(s.id)}"><div><div class="nm">${esc(s.name)}</div><div class="meta">${s.timeKnown ? fmtDate(s.start) : 'Date unknown'}</div></div><div><span class="chip">${esc(srcLabel(s))}${Cloud.user && s.dirty && s.source !== 'demo' ? ', not uploaded yet' : ''}</span></div>
+    return `<button class="sess${s.id === lastOpened ? ' sel' : ''}" data-id="${esc(s.id)}"${s.id === lastOpened ? ' aria-current="true"' : ''}><div><div class="nm">${esc(s.name)}</div><div class="meta">${s.timeKnown ? fmtDate(s.start) : 'Date unknown'}</div></div><div><span class="chip">${esc(srcLabel(s))}${Cloud.user && s.dirty && s.source !== 'demo' ? ', not uploaded yet' : ''}</span></div>
       <div class="st"><span><b>${fmtDur(W.time)}</b> time</span>${W.dist ? `<span><b>${(W.dist / 1000).toFixed(2)}</b> km</span>` : ''}<span><b>${Math.round(W.rate)}</b> avg spm</span>${W.dps ? `<span><b>${W.dps.toFixed(2)}</b> m/stroke</span>` : ''}<span><b>${A.pieces.length}</b> effort${A.pieces.length === 1 ? '' : 's'}</span>${s.rpe ? `<span>RPE <b>${s.rpe}</b></span>` : ''}</div></button>`;
   }).join('')}</div>`;
   $$('.sess', v).forEach(b => b.onclick = () => openSession(b.dataset.id));
   if ($('#cmpOpen')) $('#cmpOpen').onclick = () => openCompare(list[0].id, list[1].id);
   wireSyncLine();
 }
-function openSession(id) { curSession = id; show('session'); renderSession(); }
+function openSession(id) { curSession = id; lastOpened = id; show('session'); renderSession(); }
 
 /* ---------- Session detail ---------- */
 function renderSession() {
@@ -1115,11 +1330,17 @@ function gpsTile(g) {
   else { v = 'Searching'; sub = g.heard ? `Hearing ${g.heard} satellites · best signal ${g.snr} dB (${quality}). Keep it still with open sky.` : 'Hearing no satellites yet. Antenna face up, open sky, give it a few minutes.'; }
   return `<div class="tile" style="grid-column:1/-1"><div class="k">GPS ${HELP_BTN('gps')}</div><div class="v" style="font-size:22px">${v}</div><div class="note num">${sub}</div></div>`;
 }
+let syncing = false, erasing = 0;
+// setWhy: disable a button AND say why underneath it (empty reason = enabled)
+function setWhy(btn, why, reason) { const b = $(btn), w = $(why); if (!b) return; b.disabled = !!reason; if (w) w.textContent = reason || ''; }
 function renderSensor() {
   $('#bleWarn').innerHTML = BLE.supported ? '' : `<div class="warnbox" style="margin:12px 0"><b>Bluetooth isn't available in this browser view.</b> Open Catch as its own page in Chrome or Edge on Android, Windows, Mac or Chromebook. On iPhone, use the free Bluefy browser, since Safari doesn't support Web Bluetooth. Demo sessions, the simulator and GPX import still work here.</div>`;
-  $('#btnConnect').disabled = !BLE.supported;
-  $('#btnConnect').hidden = BLE.connected; $('#btnDisconnect').hidden = !BLE.connected;
-  $('#sActions').hidden = !BLE.connected; $('#sTiles').hidden = !BLE.connected || !BLE.status;
+  $('#btnConnect').hidden = BLE.connected; $('#btnSync').hidden = !BLE.connected; $('#btnDisconnect').hidden = !BLE.connected;
+  setWhy('#btnConnect', '#whyConnect', !BLE.supported ? 'Bluetooth isn\u2019t available in this browser (see the note above).' : '');
+  setWhy('#btnSync', '#whySync', syncing ? 'Syncing: keep the phone near the sensor.' : erasing ? 'Wait for the memory to finish clearing.' : '');
+  setWhy('#btnErase', '#whyErase', syncing ? 'Wait for the sync to finish first.' : erasing ? 'Already clearing\u2026' : '');
+  $('#whyConnect').hidden = BLE.connected; $('#whySync').hidden = !BLE.connected;
+  $('#sDanger').hidden = !BLE.connected; $('#sTiles').hidden = !BLE.connected || !BLE.status;
   if (BLE.connected && BLE.status) {
     const st = BLE.status; const pctB = clamp(Math.round((st.mv - 3300) / 900 * 100), 0, 100);
     $('#sState').textContent = BLE.dev?.name || 'CatchSensor'; $('#sDetail').textContent = st.flashOk ? 'Connected. Clock synced.' : 'Connected, but the sensor reports a memory problem.';
@@ -1128,25 +1349,35 @@ function renderSensor() {
   } else if (!BLE.connected) { $('#sState').textContent = 'Not connected'; $('#sDetail').textContent = 'Give the paddle a shake to wake the sensor (two green blinks), then press Connect.'; }
 }
 $('#btnConnect').onclick = async () => {
-  try { $('#sDetail').textContent = 'Choose “CatchSensor” in the browser popup…'; await BLE.connect(); toast('Sensor connected'); }
-  catch (e) { $('#sDetail').textContent = e.name === 'NotFoundError' ? 'No sensor chosen.' : e.name === 'SecurityError' ? 'This browser view blocks Bluetooth. Open Catch as its own page (see the note above).' : 'Could not connect: ' + e.message; }
+  try { $('#sDetail').textContent = 'Choose “CatchSensor” in the browser popup…'; $('#btnConnect').textContent = 'Connecting…'; setWhy('#btnConnect', '#whyConnect', 'Waiting for the sensor…'); await BLE.connect(); toast('Sensor connected'); }
+  catch (e) { $('#sDetail').textContent = errFix(e, 'Connecting'); }
+  $('#btnConnect').textContent = 'Connect';
   renderSensor(); updatePill();
 };
 $('#btnDisconnect').onclick = () => { BLE.disconnect(); renderSensor(); updatePill(); };
 $('#btnSync').onclick = async () => {
-  const total = BLE.status?.records || 1; $('#syncProg').hidden = false; $('#btnSync').disabled = true;
+  const total = BLE.status?.records || 1; $('#syncProg').hidden = false; $('.progress', $('#syncProg')).classList.remove('indet'); $('#syncBar').style.width = '0'; syncing = true; $('#btnSync').textContent = 'Syncing…'; renderSensor();
   try {
     const recs = await BLE.download(n => { $('#syncBar').style.width = Math.min(100, n / total * 100) + '%'; $('#syncTxt').textContent = `Downloading ${n.toLocaleString('en-GB')} / ${total.toLocaleString('en-GB')} records…`; });
     const ns = recordsToSessions(recs);
     for (const s of ns) await saveSession(s);
     $('#syncBar').style.width = '100%'; $('#syncTxt').textContent = ns.length ? `Imported ${ns.length} new session${ns.length > 1 ? 's' : ''}.` : 'Everything on the sensor is already in the app.';
     if (ns.length) toast(`${ns.length} new session${ns.length > 1 ? 's' : ''} added`);
-  } catch (e) { $('#syncTxt').textContent = 'Sync failed: ' + e.message; }
-  $('#btnSync').disabled = false;
+  } catch (e) { $('#syncTxt').textContent = errFix(e, 'Sync'); }
+  syncing = false; $('#btnSync').textContent = 'Sync sessions'; renderSensor();
 };
 $('#btnErase').onclick = async () => {
   if (!await confirmBox('Clear the sensor’s memory?', 'Sync first! Any strokes not yet in the app will be lost. Sessions already in the app are kept.', 'Clear memory', true)) return;
-  try { await BLE.erase(); toast('Clearing sensor memory (takes ~20 s)…', 4000); } catch (e) { toast('Failed: ' + e.message); }
+  try {
+    await BLE.erase(); erasing = Date.now(); renderSensor();
+    $('#syncProg').hidden = false; $('.progress', $('#syncProg')).classList.remove('indet');
+    const T = 25000, tk = setInterval(() => {
+      const left = T - (Date.now() - erasing);
+      $('#syncBar').style.width = clamp((1 - left / T) * 100, 0, 100) + '%';
+      $('#syncTxt').textContent = left > 0 ? `Clearing sensor memory… about ${Math.ceil(left / 1000)} s left (red light on)` : 'Sensor memory cleared.';
+      if (left <= 0) { clearInterval(tk); erasing = 0; renderSensor(); }
+    }, 250);
+  } catch (e) { toast(errFix(e, 'Clearing memory'), 7000); }
 };
 
 /* ---------- Settings ---------- */
@@ -1155,17 +1386,17 @@ function renderSettings() {
   $('#setName').value = settings.name; $('#setSwap').checked = settings.swap; $('#setUnits').value = settings.units; $('#setGap').value = settings.gapMin;
   $('#setTlo').value = settings.target[0]; $('#setThi').value = settings.target[1];
   $('#setZones').innerHTML = settings.zones.map((z, i) => `<input type="number" data-i="${i}" value="${z}" aria-label="Zone boundary ${i + 1}">`).join('');
-  $$('#setZones input').forEach(inp => inp.onchange = () => { const z = $$('#setZones input').map(x => +x.value); if (z.every((v, i) => !i || v > z[i - 1])) { settings.zones = z; saveSettings(); toast('Zones updated'); } else { toast('Boundaries must go up from left to right'); renderSettings(); } });
+  $$('#setZones input').forEach(inp => inp.onchange = () => { const z = $$('#setZones input').map(x => +x.value); if (z.every((v, i) => !i || v > z[i - 1])) { settings.zones = z; saveSettings(); toast('Zones updated'); } else { toast('Each zone number must be bigger than the one to its left, e.g. 60, 80, 95, 110', 4500); renderSettings(); } });
 }
 $('#setName').onchange = e => { settings.name = e.target.value; saveSettings(); };
 $('#setSwap').onchange = e => { settings.swap = e.target.checked; saveSettings(); toast('Left and right swapped'); };
 $('#setUnits').onchange = e => { settings.units = e.target.value; saveSettings(); };
 $('#setGap').onchange = e => { settings.gapMin = clamp(+e.target.value || 5, 1, 120); saveSettings(); };
-$('#setTlo').onchange = $('#setThi').onchange = () => { const lo = +$('#setTlo').value, hi = +$('#setThi').value; if (lo < hi) { settings.target = [lo, hi]; saveSettings(); } };
+$('#setTlo').onchange = $('#setThi').onchange = () => { const lo = +$('#setTlo').value, hi = +$('#setThi').value; if (lo < hi) { settings.target = [lo, hi]; saveSettings(); } else toast('The first target number must be lower than the second, e.g. 100 to 110', 4500); };
 $('#btnBackup').onclick = () => download(`catch-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ app: 'catch', v: 1, settings, sessions }), 'application/json');
 $('#inBackup').onchange = async e => {
-  try { const d = JSON.parse(await e.target.files[0].text()); if (!Array.isArray(d.sessions)) throw 0; let n = 0; for (const s of d.sessions) { if (!sessions.some(x => x.id === s.id)) { await saveSession(s); n++; } } if (d.settings) { settings = { ...DEFAULTS, ...d.settings }; saveSettings(); renderSettings(); } toast(`Imported ${n} session${n === 1 ? '' : 's'}`); }
-  catch (err) { toast('That doesn’t look like a Catch backup'); }
+  try { const d = JSON.parse(await e.target.files[0].text()); if (!d || d.app !== 'catch' || !Array.isArray(d.sessions)) throw 0; let n = 0; for (const raw of d.sessions.slice(0, 5000)) { const s = cleanSession(raw); if (s && !sessions.some(x => x.id === s.id)) { s.cloud = false; s.dirty = true; await saveSession(s); n++; } } if (d.settings) { settings = cleanSettings(d.settings); saveSettings(); renderSettings(); } toast(`Imported ${n} session${n === 1 ? '' : 's'}`); }
+  catch (err) { toast('That file isn’t a Catch backup. Pick the catch-backup-….json file you exported', 5000); }
 };
 $('#btnDemoAdd').onclick = async () => { await addDemoSessions(); };
 $('#btnDemoDel').onclick = async () => { const d = sessions.filter(s => s.source === 'demo'); for (const s of d) await deleteSession(s.id); toast(`Removed ${d.length} demo session${d.length === 1 ? '' : 's'}`); };
@@ -1206,8 +1437,13 @@ document.addEventListener('click', e => {
     document.body.appendChild(el);
     const r = b.getBoundingClientRect(), w = Math.min(320, innerWidth - 24);
     el.style.width = w + 'px';
-    el.style.left = clamp(r.left + r.width / 2 - w / 2, 12, innerWidth - w - 12) + scrollX + 'px';
-    el.style.top = r.bottom + scrollY + 8 + 'px';
+    const left = clamp(r.left + r.width / 2 - w / 2, 12, innerWidth - w - 12);
+    const ph = el.offsetHeight, below = innerHeight - r.bottom > ph + 16 || r.top < ph + 16;
+    el.style.left = left + scrollX + 'px';
+    el.style.top = (below ? r.bottom + 8 : r.top - ph - 8) + scrollY + 'px';
+    // grow out of the "?" that was tapped
+    el.style.transformOrigin = `${r.left + r.width / 2 - left}px ${below ? '0' : '100%'}`;
+    requestAnimationFrame(() => el.classList.add('in'));
     b.setAttribute('aria-expanded', 'true'); openPop = { btn: b, el };
     return;
   }
@@ -1303,7 +1539,7 @@ const Cloud = {
       for (let i = 0; i < need.length; i += 10) {
         const { data, error: e2 } = await this.sb.from('sessions').select('*').in('id', need.slice(i, i + 10));
         if (e2) throw e2;
-        for (const r of data) await saveLocal(this.fromRow(r));
+        for (const r of data) { const s = cleanSession(this.fromRow(r)); if (s) { s.cloud = true; s.dirty = false; await saveLocal(s); } }
       }
       for (const l of local.values()) {
         if (!remote.has(l.id)) { if (l.cloud && !l.dirty) await deleteLocal(l.id); else await this.push(l); }   // deleted on another device, or new here
@@ -1354,12 +1590,15 @@ function renderAccount() {
   }
   if (Cloud.pendingEmail) {
     el.innerHTML = `<p class="note">We've emailed a code to <b>${esc(Cloud.pendingEmail)}</b>. It can take a minute, so check your spam folder too.</p>
-      <div class="row" style="margin-top:10px"><input class="inp num" id="aCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Code from the email" aria-label="Code from the email"><button class="primary" id="aVerify">Sign in</button></div>
-      <div class="row" style="margin-top:8px"><button class="ghost" id="aResend">Send a new code</button><button class="ghost" id="aBack">Use a different email</button></div>`;
-    $('#aResend').onclick = async () => { $('#aResend').disabled = true; try { await Cloud.sendCode(Cloud.pendingEmail); toast('New code sent. Use the newest email.'); } catch (e) { toast(/rate|seconds/i.test(e.message || '') ? 'Wait a minute before asking for another code' : (e.message || 'Couldn\'t send a new code')); } setTimeout(() => { if ($('#aResend')) $('#aResend').disabled = false; }, 60000); };
+      <label class="flabel" for="aCode">Code from the email</label><div class="row"><input class="inp num" id="aCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456"><button class="primary" id="aVerify">Sign in</button></div>
+      <div class="row" style="margin-top:8px"><button class="ghost" id="aResend" aria-describedby="whyResend">Send a new code</button><button class="ghost" id="aBack">Use a different email</button></div><span class="why" id="whyResend"></span>`;
+    $('#aResend').onclick = async () => {
+      try { await Cloud.sendCode(Cloud.pendingEmail); toast('New code sent. Use the newest email.'); } catch (e) { toast(/rate|seconds/i.test(e.message || '') ? 'Wait a minute before asking for another code' : (e.message ? e.message + '. Check the address and try again.' : 'Couldn\'t send a new code. Check your internet and try again.'), 5000); }
+      const until = Date.now() + 60000, tk = setInterval(() => { const left = Math.ceil((until - Date.now()) / 1000); if (!$('#aResend')) return clearInterval(tk); setWhy('#aResend', '#whyResend', left > 0 ? `You can ask for another code in ${left} s (email limits).` : ''); if (left <= 0) clearInterval(tk); }, 500);
+    };
     $('#aVerify').onclick = async () => {
       const c = $('#aCode').value.replace(/\D/g, '');
-      if (c.length < 6) { toast('Enter the code from the email'); return; }
+      if (c.length < 6) { toast('The code is 6 digits. Copy it from the newest email'); return; }
       $('#aVerify').disabled = true;
       try { await Cloud.verify(Cloud.pendingEmail, c); Cloud.pendingEmail = null; toast('Signed in. Syncing your sessions…'); }
       catch (e) { toast(/expired|invalid/i.test(e.message || '') ? 'That code has expired or was already used. Tap "Send a new code".' : (e.message || 'That code didn\'t work'), 5000); }
@@ -1369,10 +1608,10 @@ function renderAccount() {
     return;
   }
   el.innerHTML = `<p class="note">Save your sessions online so they show up in every browser and on every device. There's no password: we email you a code.</p>
-    <div class="row" style="margin-top:10px"><input class="inp" id="aEmail" type="email" autocomplete="email" placeholder="you@example.com" aria-label="Email address"><button class="primary" id="aSend">Email me a code</button></div>`;
+    <label class="flabel" for="aEmail">Email address</label><div class="row"><input class="inp" id="aEmail" type="email" autocomplete="email" placeholder="you@example.com"><button class="primary" id="aSend">Email me a code</button></div>`;
   $('#aSend').onclick = async () => {
     const e = $('#aEmail').value.trim();
-    if (!/^\S+@\S+\.\S+$/.test(e)) { toast('Enter a valid email address'); return; }
+    if (!/^\S+@\S+\.\S+$/.test(e)) { toast('That email looks incomplete. It needs an @ and a dot, like you@example.com'); return; }
     $('#aSend').disabled = true;
     try { await Cloud.sendCode(e); Cloud.pendingEmail = e; } catch (err) { toast(err.message || 'Couldn\'t send the code'); }
     renderAccount();
@@ -1525,7 +1764,7 @@ $('#btnStop').onclick = stopLive;
 /* ---------- boot ---------- */
 (async () => {
   await Store.init();
-  sessions = await Store.all();
+  sessions = (await Store.all()).map(cleanSession).filter(Boolean);
   Cloud.init();
   if (Cloud.sb) { try { const { data } = await Cloud.sb.auth.getSession(); Cloud.user = data.session ? data.session.user : null; } catch (e) { } }
   updatePill();

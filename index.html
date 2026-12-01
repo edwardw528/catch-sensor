@@ -322,6 +322,23 @@ nav#nav button,button.primary,button.ghost,button.danger,.btn,.chip,.sess .nm,.m
 .sess .nm{font-weight:900;font-size:17px}
 /* numbers stay in Inter so the digits keep equal widths (tabular) */
 .metric .v,.tile .v,.sess .st,table{font-family:var(--f-body);font-variant-numeric:tabular-nums}
+
+/* build section */
+.build details{border-top:1px solid var(--line);padding:12px 0 4px}
+.build details:first-of-type{margin-top:14px}
+.build summary{list-style:none;display:flex;justify-content:space-between;align-items:center;font-family:var(--f-head);font-weight:800;font-size:15.5px;padding:2px 0 8px}
+.build summary::-webkit-details-marker{display:none}
+.build summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--brand);border-bottom:2px solid var(--brand);transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s var(--ease-out)}
+.build details[open] summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+.parts2{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.parts2 li{display:grid;gap:1px;font-size:14.5px}
+.parts2 li span{color:var(--text2);font-size:13.5px}
+.parts2 em{font-style:normal;font-size:11.5px;font-weight:700;color:var(--brand2);background:var(--teal-soft);padding:1px 7px;border-radius:999px;margin-left:4px}
+.wire{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px}
+.wire>div{padding:8px 12px;border-top:1px solid var(--grid);display:flex;align-items:center;gap:8px}
+.wire>div:nth-child(odd){border-right:1px solid var(--grid)}
+.wire .wh{border-top:0;background:var(--bg);font-weight:700;color:var(--text2);font-size:12.5px}
+.wire i{width:10px;height:10px;border-radius:50%;flex:none}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 </style>
 </head>
@@ -408,20 +425,57 @@ nav#nav button,button.primary,button.ghost,button.danger,.btn,.chip,.sess .nm,.m
       <button class="ghost danger-text" id="btnErase" aria-describedby="whyErase">Clear sensor memory</button><span class="why" id="whyErase"></span>
     </div>
   </div>
-  <div class="card">
-    <h3>Build your sensor</h3>
-    <p class="note">Full instructions, wiring and soldering steps are in HARDWARE.md. Firmware: CatchSensor.ino (strokes) and GpsTest.ino (GPS check).</p>
-    <div class="scroll"><table class="parts">
-      <thead><tr><th>Part</th><th>Why</th></tr></thead>
-      <tbody>
-        <tr><td>Seeed XIAO nRF52840 <b>Sense</b></td><td>Thumbnail-sized board with Bluetooth, motion sensor (IMU), 2 MB memory and battery charger all built in</td></tr>
-        <tr><td>3.7 V LiPo, 300 mAh, JST-PH plug</td><td>Many hours of paddling per charge</td></tr>
-        <tr><td>JST-PH 2.0 loose header, wired as a pigtail</td><td>The battery plugs into it, so it unplugs for storage. No power switch: it wakes when you pick up the paddle and sleeps after 10 min still</td></tr>
-        <tr><td>ATGM336H GPS + ceramic antenna</td><td>Speed, splits and route without carrying a phone</td></tr>
-        <tr><td>3D-printed pod (PETG) + TPU strap</td><td>Pod sits on the shaft on a 1 mm rubber pad; the stretchy strap holds it tight. PETG copes with water and sun better than PLA</td></tr>
-        <tr><td>3 mm nitrile O-ring cord, 4× M3 × 8 bolts + heat-set inserts, silica gel sachet</td><td>Watertight seal and closure</td></tr>
-      </tbody>
-    </table></div>
+  <div class="card build">
+    <h3>Build your own</h3>
+    <p class="note">Everything in the sensor, how it's wired, and which code to load. Full step-by-step soldering guide: <b>HARDWARE.md</b>.</p>
+
+    <details open>
+      <summary>Electronics</summary>
+      <ul class="parts2">
+        <li><b>Seeed XIAO nRF52840 Sense</b><span>The brain: Bluetooth, motion sensor, 2 MB memory and battery charger on one tiny board</span></li>
+        <li><b>RushFPV GNSS GPS Mini</b><span>u-blox M10 GPS for speed, splits and route, so no phone on the water</span></li>
+        <li><b>3.7 V LiPo, 300 mAh, JST-PH 2.0</b><span>Several hours per charge, charges over the XIAO's USB-C</span></li>
+        <li><b>JST-PH 2.0 pigtail</b><span>Battery unplugs for storage and shipping</span></li>
+        <li><div><b>27 mm piezo disc</b> <em>optional</em></div><span>For beeps: GPS ready, low battery</span></li>
+      </ul>
+    </details>
+
+    <details>
+      <summary>Pod and seal (3D printed)</summary>
+      <ul class="parts2">
+        <li><b>Pod body</b> &middot; PETG<span>Print seal face down</span></li>
+        <li><b>Lid</b> &middot; clear PETG, 4 mm<span>See the LEDs through it</span></li>
+        <li><b>2&times; shaft liners</b> &middot; TPU<span>Grip the shaft and slide on and off</span></li>
+        <li><b>M3 heat-set inserts</b> &middot; 5.7 &times; 4.6 mm<span>Melted into the body&rsquo;s 4 mm holes</span></li>
+        <li><b>M3 bolts + 7 mm washers</b><span>Snug, then a quarter turn. Washers stop the heads crushing PETG</span></li>
+        <li><b>3 mm nitrile O-ring cord</b> + silica gel sachet<span>Keeps water and fog out</span></li>
+      </ul>
+    </details>
+
+    <details>
+      <summary>Wiring</summary>
+      <div class="wire">
+        <div class="wh">From</div><div class="wh">To XIAO</div>
+        <div><i style="background:#e34948"></i>GPS V</div><div>3V3</div>
+        <div><i style="background:#222"></i>GPS G</div><div>GND</div>
+        <div><i style="background:#eda100"></i>GPS T (sends)</div><div>D7 (RX)</div>
+        <div><i style="background:#3987e5"></i>GPS R (listens)</div><div>D6 (TX)</div>
+        <div><i style="background:#9085e9"></i>Piezo red</div><div>D3</div>
+        <div><i style="background:#222"></i>Piezo black</div><div>GND</div>
+        <div><i style="background:#e34948"></i>Battery +</div><div>BAT+ pad (underside)</div>
+        <div><i style="background:#222"></i>Battery &minus;</div><div>BAT&minus; pad (underside)</div>
+      </div>
+      <p class="note" style="margin-top:8px">Mount the board with its long side along the shaft and USB-C facing left, otherwise strokes don't count. GPS antenna faces the sky.</p>
+    </details>
+
+    <details>
+      <summary>Firmware</summary>
+      <ul class="parts2">
+        <li><b>CatchSensor_v2.ino</b><span>The main code: strokes, GPS logging, Bluetooth sync</span></li>
+        <li><b>GpsTest.ino</b><span>Checks the GPS on its own, shown in the Serial Monitor</span></li>
+      </ul>
+      <p class="note" style="margin-top:8px">Arduino IDE, board <b>Seeed nRF52 Boards &rarr; XIAO nRF52840 Sense</b>. If uploading fails, double-tap the reset button and pick the new COM port.</p>
+    </details>
   </div>
 </section>
 
@@ -1636,8 +1690,8 @@ async function strava(action, extra = {}) {
 async function renderStrava() {
   const el = $('#stravaBody'); if (!el) return;
   if (!STRAVA_AUTO) {
-    el.innerHTML = `<p class="note">Open any session and tap <b>Download for Strava</b>. It saves a file and copies a full write-up of the session. Then:</p>
-      <ol class="steps" style="margin:12px 0 0;max-width:none"><li><span>Go to <a href="https://www.strava.com/upload/select" target="_blank" rel="noopener">strava.com/upload/select</a> (works in a phone browser) and choose the downloaded <b>.tcx</b> file.</span></li><li><span>Set the sport to <b>Kayaking</b>.</span></li><li><span>Paste into the <b>description</b> (it's already copied) and save.</span></li></ol>`;
+    el.innerHTML = `<p class="note">Open any session and tap <b>Download for Strava</b>. On a phone, choose <b>Save to Files</b> in the menu that pops up. Then:</p>
+      <ol class="steps" style="margin:12px 0 0;max-width:none"><li><span>Go to <a href="https://www.strava.com/upload/select" target="_blank" rel="noopener">strava.com/upload/select</a> (works in a phone browser) and choose the downloaded <b>.tcx</b> file.</span></li><li><span>Set the sport to <b>Kayaking</b>.</span></li><li><span>Tap <b>Copy description</b> in Catch and paste it into the <b>description</b>, then save.</span></li></ol>`;
     return;
   }
   if (!Cloud.available || !Cloud.user) { el.innerHTML = '<p class="note">Sign in above first. Strava needs an account so your connection can be kept safely on the server.</p>'; return; }
@@ -1729,12 +1783,46 @@ function buildTcx(s, A) {
 async function downloadForStrava(s, A) {
   if (!s.timeKnown) { toast('This session has no real date, so Strava couldn’t place it.'); return; }
   const text = stravaSummary(s, A);
-  let copied = false; try { await navigator.clipboard.writeText(text); copied = true; } catch (e) { }
-  download(`catch-${new Date(s.start).toISOString().slice(0, 10)}-${s.name.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.tcx`, buildTcx(s, A), 'application/vnd.garmin.tcx+xml');
-  const ok = await confirmBox('Saved. Now add it to Strava',
-    `1. On the Strava page, choose the <b>.tcx</b> file you just downloaded.<br>2. Set the sport to <b>Kayaking</b>.<br>3. ${copied ? 'Paste into the <b>description</b>: the full session write-up (left/right balance, efforts, zones, best efforts) is already copied.' : `Your browser blocked copying, so copy this into the <b>description</b>:<textarea readonly style="margin-top:8px;min-height:140px;font-size:13px">${esc(text)}</textarea>`}`,
-    'Open Strava upload', false, 'Done');
-  if (ok) window.open('https://www.strava.com/upload/select', '_blank', 'noopener');
+  const name = `catch-${new Date(s.start).toISOString().slice(0, 10)}-${s.name.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.tcx`;
+  const xml = buildTcx(s, A);
+  // 1) Phones (incl. Bluefy on iPhone): open the share sheet so you can "Save to Files".
+  //    Plain downloads don't work in Bluefy, which is why this comes first.
+  let shared = false, how = 'download';
+  try {
+    const file = new File([xml], name, { type: 'application/xml' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: s.name });
+      shared = true; how = 'share';
+    }
+  } catch (e) { if (e && e.name === 'AbortError') { toast('Cancelled. Tap Download for Strava again and choose “Save to Files”'); return; } }
+  // 2) Computers and other browsers: a normal download.
+  if (!shared) download(name, xml, 'application/vnd.garmin.tcx+xml');
+  stravaSteps(text, how);
+}
+// Step-by-step box. The copy button is its own tap, because phones only allow copying straight after a tap.
+function stravaSteps(text, how) {
+  const m = $('#modal');
+  const where = how === 'share' ? 'in <b>Files</b> where you saved it (e.g. <b>On My iPhone</b> or <b>iCloud Drive</b>)' : 'in your <b>Downloads</b> (on iPhone: Files app → Downloads)';
+  $('#modalBox').innerHTML = `<h3>Now add it to Strava</h3>
+    <ol class="steps" style="margin:12px 0;max-width:none">
+      <li><span>Tap <b>Copy description</b> below.</span></li>
+      <li><span>Tap <b>Open Strava upload</b>, then <b>Choose file</b> and pick the <b>catch-….tcx</b> file ${where}.</span></li>
+      <li><span>Set the sport to <b>Kayaking</b>, paste into the <b>description</b>, and save.</span></li>
+    </ol>
+    <div class="row" style="justify-content:flex-end;flex-wrap:wrap"><button class="ghost" id="mNo">Done</button><button class="ghost" id="mCopy">Copy description</button><a class="btn primary" id="mOpen" href="https://www.strava.com/upload/select" target="_blank" rel="noopener" style="text-decoration:none;color:#fff;background:#fc4c02;border-color:#fc4c02">Open Strava upload</a></div>
+    <textarea id="mText" readonly hidden style="margin-top:10px;min-height:140px;font-size:13px"></textarea>`;
+  $('#mText').value = text;
+  m.style.display = 'flex'; requestAnimationFrame(() => m.classList.add('in'));
+  const close = () => { m.classList.remove('in'); setTimeout(() => { if (!m.classList.contains('in')) m.style.display = 'none'; }, 180); };
+  $('#mNo').onclick = close;
+  $('#mCopy').onclick = async () => {
+    try { await navigator.clipboard.writeText(text); $('#mCopy').textContent = '✓ Copied'; }
+    catch (e) {
+      // fallback: select the text so it can be copied by hand
+      const t = $('#mText'); t.hidden = false; t.focus(); t.select(); t.setSelectionRange(0, text.length);
+      try { document.execCommand('copy'); $('#mCopy').textContent = '✓ Copied'; } catch (e2) { $('#mCopy').textContent = 'Press and hold the text → Copy'; }
+    }
+  };
 }
 async function uploadToStrava(s, A, btn) {
   if (!s.timeKnown) { toast('This session has no real date, so Strava can\'t place it.'); return; }

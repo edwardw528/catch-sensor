@@ -490,10 +490,10 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 
 function toast(msg, ms = 2600) { const t = $('#toast'); t.textContent = msg; t.style.opacity = 1; t.classList.add('in'); clearTimeout(toast.h); toast.h = setTimeout(() => { t.style.opacity = 0; t.classList.remove('in'); }, ms); }
-function confirmBox(title, body, okLabel = 'OK', danger = false) {
+function confirmBox(title, body, okLabel = 'OK', danger = false, noLabel = 'Cancel') {
   return new Promise(res => {
     const m = $('#modal');
-    $('#modalBox').innerHTML = `<h3>${esc(title)}</h3><p class="note" style="margin:8px 0 16px">${body}</p><div class="row" style="justify-content:flex-end"><button class="ghost" id="mNo">Cancel</button><button class="${danger ? 'danger' : 'primary'}" id="mYes">${esc(okLabel)}</button></div>`;
+    $('#modalBox').innerHTML = `<h3>${esc(title)}</h3><p class="note" style="margin:8px 0 16px">${body}</p><div class="row" style="justify-content:flex-end"><button class="ghost" id="mNo">${esc(noLabel)}</button><button class="${danger ? 'danger' : 'primary'}" id="mYes">${esc(okLabel)}</button></div>`;
     m.style.display = 'flex'; requestAnimationFrame(() => m.classList.add('in'));
     const done = v => { m.classList.remove('in'); setTimeout(() => { if (!m.classList.contains('in')) m.style.display = 'none'; }, 180); res(v); };
     $('#mNo').onclick = () => done(false); $('#mYes').onclick = () => done(true);
@@ -1177,7 +1177,7 @@ function renderSession() {
   const Wk = A.work;
   v.innerHTML = `
   <div class="row between"><button class="ghost" id="back">← Sessions</button>
-    <div class="row"><label class="btn ghost">Add GPS (.gpx)<input type="file" id="gpxIn" accept=".gpx,application/gpx+xml,application/xml" hidden></label><button class="ghost" id="cmpBtn">Compare</button>${Cloud.user && s.source !== 'demo' ? (s.stravaId ? `<a class="btn ghost" href="https://www.strava.com/activities/${Number(s.stravaId)}" target="_blank" rel="noopener">On Strava ↗</a>` : `<button class="ghost" id="stravaBtn">Upload to Strava</button>`) : ''}<button class="ghost" id="csvBtn">Export CSV</button><button class="ghost danger-text" id="delBtn">Delete</button></div></div>
+    <div class="row"><label class="btn ghost">Add GPS (.gpx)<input type="file" id="gpxIn" accept=".gpx,application/gpx+xml,application/xml" hidden></label><button class="ghost" id="cmpBtn">Compare</button>${STRAVA_AUTO && Cloud.user && s.source !== 'demo' ? (s.stravaId ? `<a class="btn ghost" href="https://www.strava.com/activities/${Number(s.stravaId)}" target="_blank" rel="noopener">On Strava ↗</a>` : `<button class="ghost" id="stravaBtn">Upload to Strava</button>`) : ''}<button class="primary" id="tcxBtn" style="background:#fc4c02;border-color:#fc4c02;box-shadow:none"${s.timeKnown ? '' : ' disabled aria-describedby="whyTcx"'}>Download for Strava</button>${s.timeKnown ? '' : '<span class="why" id="whyTcx">No real date for this session, so Strava couldn\'t place it.</span>'}<button class="ghost" id="csvBtn">Export CSV</button><button class="ghost danger-text" id="delBtn">Delete</button></div></div>
   <h1 contenteditable="true" spellcheck="false" id="sName" title="Click to rename">${esc(s.name)}</h1>
   <p class="sub">${s.timeKnown ? fmtDate(s.start) : 'Date unknown (sensor lost power before it was synced)'}</p><p class="note">${esc(srcLabel(s))}${s.gpsShift ? '. GPS lined up by start time' : ''}</p>
   <div class="tiles">
@@ -1246,6 +1246,7 @@ function renderSession() {
   $$('.rpe button', v).forEach(b => b.onclick = async () => { s.rpe = +b.dataset.r; await saveSession(s); $$('.rpe button', v).forEach(x => x.classList.toggle('on', x === b)); });
   $('#delBtn').onclick = async () => { if (await confirmBox('Delete this session?', 'This removes it from this device. It can’t be undone.', 'Delete', true)) { await deleteSession(s.id); show('sessions'); } };
   $('#csvBtn').onclick = () => exportCsv(s, A);
+  if ($('#tcxBtn')) $('#tcxBtn').onclick = () => downloadForStrava(s, A);
   $('#gpxIn').onchange = async e => { const f = e.target.files[0]; if (f) await attachGpx(s, await f.text()); };
 }
 
@@ -1405,9 +1406,11 @@ $('#btnWipe').onclick = async () => { if (await confirmBox('Clear this device?',
 /* =====================================================================
    HELP POPOVERS  (tap a "?" for a plain-English explanation)
    ===================================================================== */
+const STRAVA_AUTO_HELP = false;   // keep in step with STRAVA_AUTO
 const HELP = {
   account: ['Your account', 'Sign in to save sessions online, so they show up in every browser and device (Bluefy, Safari, your laptop). There\'s no password: we email you a one-time code. Your sessions are locked to your account, so nobody else can read them, teammates included.'],
-  strava: ['Strava', 'Send a session to Strava as a kayaking activity, with your route, distance and stroke rate (shown as cadence). Once it\'s on Strava, Strava\'s own privacy settings apply, so set up a privacy zone there if you want your start and finish hidden.'],
+  strava: STRAVA_AUTO_HELP ? ['Strava', 'Send a session to Strava as a kayaking activity, with your route, distance and stroke rate (shown as cadence). Once it\'s on Strava, Strava\'s own privacy settings apply, so set up a privacy zone there if you want your start and finish hidden.']
+    : ['Strava', 'For now, sessions go to Strava as a file: tap "Download for Strava" on a session. The file carries your time, route, distance, speed and stroke rate (as cadence). Everything else the sensor measures (left/right balance, blade time, shaft angle, pull, efforts, zones, best efforts) is in a ready-made description that\'s copied for you to paste. Strava\'s own privacy settings apply once it\'s uploaded.'],
   name: ['Your name', 'Optional. Just for you, it isn\'t shared anywhere.'],
   swap: ['Swap left and right', 'The sensor tells left from right by which way the shaft tips, so clamping it the other way round flips them. To check: do 10 strokes on your left side only. If Catch calls them right strokes, tick this box.'],
   zones: ['Rate zones', 'These numbers split stroke rate into five training zones: Recovery, Endurance, Tempo, Threshold and Race. Each number is where one zone ends and the next begins, in strokes per minute (left and right both count). For example, with 80 and 95, anything from 80 to 94 spm counts as Tempo. Set them to match your coach\'s zones. They drive the "Time in rate zones" bar and the route map colours.'],
@@ -1482,6 +1485,9 @@ function renderMap(el, s, A) {
 /* =====================================================================
    ACCOUNT + ONLINE SYNC (Supabase; each account can only read its own rows)
    ===================================================================== */
+// One-tap Strava upload needs a paid Strava API subscription for the developer.
+// Everything for it is built (server function 'strava' + the code below); flip this to true to switch it on.
+const STRAVA_AUTO = false;
 const SUPA_URL = 'https://goulaxtxmxahnoreqmxr.supabase.co';
 const SUPA_KEY = 'sb_publishable_a02ZOw_gCzwensnAqHgIiA_AzdfepV5';   // publishable key: safe in the page, the database rules do the protecting
 const Cloud = {
@@ -1629,6 +1635,11 @@ async function strava(action, extra = {}) {
 }
 async function renderStrava() {
   const el = $('#stravaBody'); if (!el) return;
+  if (!STRAVA_AUTO) {
+    el.innerHTML = `<p class="note">Open any session and tap <b>Download for Strava</b>. It saves a file and copies a full write-up of the session. Then:</p>
+      <ol class="steps" style="margin:12px 0 0;max-width:none"><li><span>Go to <a href="https://www.strava.com/upload/select" target="_blank" rel="noopener">strava.com/upload/select</a> (works in a phone browser) and choose the downloaded <b>.tcx</b> file.</span></li><li><span>Set the sport to <b>Kayaking</b>.</span></li><li><span>Paste into the <b>description</b> (it's already copied) and save.</span></li></ol>`;
+    return;
+  }
   if (!Cloud.available || !Cloud.user) { el.innerHTML = '<p class="note">Sign in above first. Strava needs an account so your connection can be kept safely on the server.</p>'; return; }
   el.innerHTML = '<p class="note">Checking…</p>';
   try {
@@ -1648,6 +1659,7 @@ async function renderStrava() {
   } catch (e) { el.innerHTML = `<p class="note">Couldn't check Strava: ${esc(e.message)}</p>`; }
 }
 async function handleStravaReturn() {
+  if (!STRAVA_AUTO) return;
   const q = new URLSearchParams(location.search);
   if (!q.has('code') && !q.has('error')) return;
   history.replaceState(null, '', location.pathname);
@@ -1659,18 +1671,70 @@ async function handleStravaReturn() {
   catch (e) { toast('Strava: ' + e.message, 6000); }
   show('settings');
 }
+/* ---------- Strava file: everything the sensor measured ----------
+   In the .tcx (Strava reads these): time, GPS route, distance, speed, stroke rate as cadence.
+   Everything Strava can't take from a file goes in stravaSummary(), which is put in the file's
+   Notes and copied to the clipboard to paste into the Strava description. */
+function stravaSummary(s, A) {
+  const W = A.whole, L = [], f1 = x => x.toFixed(1), add = (...x) => L.push(x.filter(v => v != null && v !== '').join(''));
+  const maxRate = A.st.length ? Math.max(...A.st.map(x => x.sm)) : null;
+  add('🛶 ', s.name, ' (recorded with Catch)');
+  add('Time ', fmtDur(W.time), W.dist ? ` · ${(W.dist / 1000).toFixed(2)} km` : '', ` · ${A.n} strokes`);
+  add('Rate: avg ', Math.round(W.rate), ' spm', maxRate ? `, peak ${Math.round(maxRate)} spm` : '');
+  if (W.speed) add('Split: avg ', fmtSplit(W.speed), ' /500 m', W.dps ? ` · ${W.dps.toFixed(2)} m per stroke` : '');
+  const Wk = A.work;
+  if (Wk && Wk.L && Wk.R) {
+    const lr = (k, lab, fmt) => isFinite(Wk.L[k]) && isFinite(Wk.R[k]) ? `${lab} L ${fmt(Wk.L[k])} / R ${fmt(Wk.R[k])}` : null;
+    L.push('', 'Left vs right (working strokes):');
+    [lr('dur', 'Stroke time', x => Math.round(x) + ' ms'), lr('water', 'Blade in water', x => x.toFixed(0) + '%'), lr('tilt', 'Shaft angle', x => x.toFixed(0) + '°'), lr('inten', 'Pull intensity', x => x.toFixed(0)), lr('gyro', 'Rotation', x => Math.round(x) + '°/s')].filter(Boolean).forEach(t => L.push('• ' + t));
+  }
+  if (A.pieces.length) {
+    L.push('', `Efforts (${A.pieces.length}):`);
+    A.pieces.forEach(p => add('• #', p.idx, ' ', fmtDur(p.time), p.dist ? ` · ${Math.round(p.dist)} m` : '', isFinite(p.rate) ? ` · ${Math.round(p.rate)} spm` : '', p.speed ? ` · ${fmtSplit(p.speed)} /500 m` : '', p.dps ? ` · ${p.dps.toFixed(2)} m/stroke` : ''));
+  }
+  const zt = sum(A.zones || []);
+  if (zt > 0) { L.push('', 'Time in rate zones:'); L.push(A.zones.map((t, i) => t ? `${ZONE_NAMES[i]} ${Math.round(t / zt * 100)}%` : null).filter(Boolean).join(' · ')); }
+  const bd = PB_DISTS.filter(D => A.bests && A.bests[D]);
+  if (bd.length) { L.push('', 'Best efforts:'); L.push(bd.map(D => `${D} m ${fmtTime(A.bests[D].time)}`).join(' · ')); }
+  if (s.rpe) { L.push('', `RPE ${s.rpe}/10`); }
+  if (s.notes) { L.push('', s.notes.trim()); }
+  return L.join('\n');
+}
+const xmlEsc = t => String(t).replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]));
 function buildTcx(s, A) {
   const iso = t => new Date(t).toISOString();
-  const G = (s.gps || []).filter(p => p[0] >= A.t0 - 60000 && p[0] <= A.t1 + 60000).sort((a, b) => a[0] - b[0]);
-  const pts = []; let dist = 0;
+  const G = (s.gps || []).filter(p => p[0] >= A.t0 - 60000 && p[0] <= A.t1 + 60000 && isFinite(p[1])).sort((a, b) => a[0] - b[0]);
+  const pts = []; let dist = 0, vmax = 0;
   if (G.length > 10) {
     for (let i = 0; i < G.length; i++) {
       if (i) { const dt = (G[i][0] - G[i - 1][0]) / 1000; if (dt > 0 && dt < 15) dist += (G[i][1] + G[i - 1][1]) / 2 * dt; }
-      pts.push({ t: G[i][0], lat: G[i][2], lon: G[i][3], d: dist, cad: A.rateAt(G[i][0]) });
+      vmax = Math.max(vmax, G[i][1]);
+      pts.push({ t: G[i][0], lat: G[i][2], lon: G[i][3], d: dist, v: G[i][1], cad: A.rateAt(G[i][0]) });
     }
-  } else for (let t = A.t0; t <= A.t1; t += 5000) pts.push({ t, cad: A.rateAt(t) });
-  const tp = pts.map(p => `<Trackpoint><Time>${iso(p.t)}</Time>${isFinite(p.lat) && isFinite(p.lon) ? `<Position><LatitudeDegrees>${(+p.lat).toFixed(6)}</LatitudeDegrees><LongitudeDegrees>${(+p.lon).toFixed(6)}</LongitudeDegrees></Position>` : ''}${p.d != null ? `<DistanceMeters>${p.d.toFixed(1)}</DistanceMeters>` : ''}${p.cad != null ? `<Cadence>${clamp(Math.round(p.cad), 0, 254)}</Cadence>` : ''}</Trackpoint>`).join('');
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"><Activities><Activity Sport="Other"><Id>${iso(A.t0)}</Id><Lap StartTime="${iso(A.t0)}"><TotalTimeSeconds>${Math.round((A.t1 - A.t0) / 1000)}</TotalTimeSeconds><DistanceMeters>${dist.toFixed(1)}</DistanceMeters><Intensity>Active</Intensity><TriggerMethod>Manual</TriggerMethod><Track>${tp}</Track></Lap></Activity></Activities></TrainingCenterDatabase>`;
+  } else {
+    // no GPS: one point per stroke-rate sample every 2 s, so the cadence graph keeps its detail
+    for (let t = A.t0; t <= A.t1; t += 2000) pts.push({ t, cad: A.rateAt(t) });
+  }
+  const tp = pts.map(p => `<Trackpoint><Time>${iso(p.t)}</Time>`
+    + (isFinite(p.lat) && isFinite(p.lon) ? `<Position><LatitudeDegrees>${(+p.lat).toFixed(7)}</LatitudeDegrees><LongitudeDegrees>${(+p.lon).toFixed(7)}</LongitudeDegrees></Position>` : '')
+    + (p.d != null ? `<DistanceMeters>${p.d.toFixed(1)}</DistanceMeters>` : '')
+    + (p.cad != null && isFinite(p.cad) ? `<Cadence>${clamp(Math.round(p.cad), 0, 254)}</Cadence>` : '')
+    + (p.v != null ? `<Extensions><ns3:TPX><ns3:Speed>${(+p.v).toFixed(3)}</ns3:Speed></ns3:TPX></Extensions>` : '')
+    + `</Trackpoint>`).join('');
+  const W = A.whole, secs = Math.round((A.t1 - A.t0) / 1000), avgCad = isFinite(W.rate) ? clamp(Math.round(W.rate), 0, 254) : null;
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2" xmlns:ns3="http://www.garmin.com/xmlschemas/ActivityExtension/v2">
+<Activities><Activity Sport="Other"><Id>${iso(A.t0)}</Id><Lap StartTime="${iso(A.t0)}"><TotalTimeSeconds>${secs}</TotalTimeSeconds><DistanceMeters>${dist.toFixed(1)}</DistanceMeters>${vmax ? `<MaximumSpeed>${vmax.toFixed(3)}</MaximumSpeed>` : ''}<Calories>0</Calories><Intensity>Active</Intensity>${avgCad != null ? `<Cadence>${avgCad}</Cadence>` : ''}<TriggerMethod>Manual</TriggerMethod><Track>${tp}</Track>${dist && secs ? `<Extensions><ns3:LX><ns3:AvgSpeed>${(dist / secs).toFixed(3)}</ns3:AvgSpeed></ns3:LX></Extensions>` : ''}</Lap><Notes>${xmlEsc(stravaSummary(s, A))}</Notes><Creator xsi:type="Device_t" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><Name>Catch paddle sensor</Name><UnitId>0</UnitId><ProductID>0</ProductID></Creator></Activity></Activities></TrainingCenterDatabase>`;
+}
+async function downloadForStrava(s, A) {
+  if (!s.timeKnown) { toast('This session has no real date, so Strava couldn’t place it.'); return; }
+  const text = stravaSummary(s, A);
+  let copied = false; try { await navigator.clipboard.writeText(text); copied = true; } catch (e) { }
+  download(`catch-${new Date(s.start).toISOString().slice(0, 10)}-${s.name.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.tcx`, buildTcx(s, A), 'application/vnd.garmin.tcx+xml');
+  const ok = await confirmBox('Saved. Now add it to Strava',
+    `1. On the Strava page, choose the <b>.tcx</b> file you just downloaded.<br>2. Set the sport to <b>Kayaking</b>.<br>3. ${copied ? 'Paste into the <b>description</b>: the full session write-up (left/right balance, efforts, zones, best efforts) is already copied.' : `Your browser blocked copying, so copy this into the <b>description</b>:<textarea readonly style="margin-top:8px;min-height:140px;font-size:13px">${esc(text)}</textarea>`}`,
+    'Open Strava upload', false, 'Done');
+  if (ok) window.open('https://www.strava.com/upload/select', '_blank', 'noopener');
 }
 async function uploadToStrava(s, A, btn) {
   if (!s.timeKnown) { toast('This session has no real date, so Strava can\'t place it.'); return; }

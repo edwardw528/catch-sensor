@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://cdn.jsdelivr.net https://*.tile.openstreetmap.org https://tile.openstreetmap.org; connect-src 'self' https://goulaxtxmxahnoreqmxr.supabase.co wss://goulaxtxmxahnoreqmxr.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://cdn.jsdelivr.net https://*.tile.openstreetmap.org https://tile.openstreetmap.org; connect-src 'self' https://goulaxtxmxahnoreqmxr.supabase.co wss://goulaxtxmxahnoreqmxr.supabase.co https://overpass-api.de; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Catch — paddle stroke analytics</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -387,6 +387,10 @@ button.ghost:hover,.btn.ghost:hover{border-color:var(--text2)}
 .build summary::after{border-color:var(--text2)}
 
 a{color:var(--brand)}
+
+/* zones + effort bands in the teal family (no leftover purple) */
+:root{--band:rgba(15,118,110,.08); --z1:#d5efec; --z2:#9fd9d2; --z3:#5bb8ad; --z4:#0f8a7e; --z5:#0b5a53}
+@media (prefers-color-scheme: dark){:root{--band:rgba(45,212,191,.09); --z1:#173a37; --z2:#1f5f58; --z3:#2a8f84; --z4:#2dd4bf; --z5:#a7f3e7}}
 /* matched data palette: blue (left) + amber (right) sit evenly with the teal accent */
 :root{--L:#2f6fd0; --R:#c98000; --speed:#c2417a}
 @media (prefers-color-scheme: dark){
@@ -395,6 +399,9 @@ a{color:var(--brand)}
   button.primary,.btn.primary,nav#nav button.on,.steps li::before{color:#052e2b}
   button.primary:disabled{color:#052e2b}
 }
+/* effort group tags */
+.tagbtn{padding:4px 10px;font-size:12.5px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text2);font-weight:700;white-space:nowrap}
+.tagbtn.on{background:var(--brand-soft);border-color:var(--brand);color:var(--brand)}
 /* paddling model */
 .coach-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .ml-tog{display:inline-flex;gap:8px;align-items:center;font-size:13.5px;font-weight:600;color:var(--text2)}
@@ -530,19 +537,32 @@ a{color:var(--brand)}
         <div><i style="background:#222"></i>GPS G</div><div>GND</div>
         <div><i style="background:#eda100"></i>GPS T (sends)</div><div>D7 (RX)</div>
         <div><i style="background:#3987e5"></i>GPS R (listens)</div><div>D6 (TX)</div>
-        <div><i style="background:#9085e9"></i>Piezo red</div><div>D3</div>
+        <div><i style="background:#e34948"></i>Piezo red</div><div>D3</div>
         <div><i style="background:#222"></i>Piezo black</div><div>GND</div>
         <div><i style="background:#e34948"></i>Battery +</div><div>BAT+ pad (underside)</div>
         <div><i style="background:#222"></i>Battery &minus;</div><div>BAT&minus; pad (underside)</div>
       </div>
-      <p class="note" style="margin-top:8px">Mount the board with its long side along the shaft and USB-C facing left, otherwise strokes don't count. GPS antenna faces the sky.</p>
+      <p class="note" style="margin-top:8px">With firmware v3 the board can sit any way round on the shaft: it learns the direction in the first ~5 s of paddling. GPS antenna faces the sky.</p>
+    </details>
+
+    <details>
+      <summary>First tests with firmware v3</summary>
+      <ol class="steps" style="margin:4px 0 0;max-width:none">
+        <li><span><b>GPS on the bench:</b> run <b>GpsTest</b> by a window. It should say "GPS found at 115200 baud". Type <b>s</b> (data stops = sleep works), then <b>w</b> (data comes back).</span></li>
+        <li><span><b>Upload CatchSensor_v3</b>, connect in the app: Sensor tab should show <b>Mount: Learning</b> and <b>Logging: Waiting</b>.</span></li>
+        <li><span><b>Bag test:</b> shake it, then leave it still. It should not save a session, and sleeps again after about a minute (one red blink).</span></li>
+        <li><span><b>Mount test:</b> mount it a different way round from before, do 20+ strokes on land. Mount turns to <b>Learned</b> and strokes appear in Paddle → live.</span></li>
+        <li><span><b>Left/right:</b> do 10 left-only strokes. If the app calls them right, tick <b>Swap left and right</b> in Settings once.</span></li>
+        <li><span><b>On the water:</b> wait for the blue blink (GPS fix), paddle, sync. Check the route, splits, and any portage gets found.</span></li>
+        <li><span><b>Battery:</b> leave it asleep overnight with the battery in. Next day it should still be well charged (GPS sleeps now).</span></li>
+      </ol>
     </details>
 
     <details>
       <summary>Firmware</summary>
       <ul class="parts2">
-        <li><b>CatchSensor_v2.ino</b><span>The main code: strokes, GPS logging, Bluetooth sync</span></li>
-        <li><b>GpsTest.ino</b><span>Checks the GPS on its own, shown in the Serial Monitor</span></li>
+        <li><b>CatchSensor_v3.ino + catch_algo.h</b><span>The main code: strokes in any mounting, GPS logging and sleep, Bluetooth sync. Keep both files in the same folder.</span></li>
+        <li><b>GpsTest.ino + catch_algo.h</b><span>Checks the GPS on its own in the Serial Monitor, finds its speed, tests sleep and wake</span></li>
       </ul>
       <p class="note" style="margin-top:8px">Arduino IDE, board <b>Seeed nRF52 Boards &rarr; XIAO nRF52840 Sense</b>. If uploading fails, double-tap the reset button and pick the new COM port.</p>
     </details>
@@ -569,11 +589,12 @@ a{color:var(--brand)}
       <div class="field"><div class="lab"><label for="setGap">Split sessions after</label><button type="button" class="help" data-help="gap" aria-label="About splitting sessions" aria-expanded="false">?</button></div><div class="zin"><input type="number" class="inp" id="setGap" min="1" max="120"> <span class="note">minutes stopped</span></div></div>
       <div class="field"><div class="lab"><label for="setBase">Base pace</label><button type="button" class="help" data-help="base" aria-label="About base pace" aria-expanded="false">?</button></div><div class="zin"><input type="number" class="inp" id="setBase" min="30" max="180" placeholder="Auto"> <span class="note">spm, blank = auto</span></div></div>
       <div class="field" style="grid-column:1/-1"><div class="lab"><label>Rate zones (spm)</label><button type="button" class="help" data-help="zones" aria-label="About rate zones" aria-expanded="false">?</button></div><div class="zin" id="setZones"></div><p class="note">Recovery | Endurance | Tempo | Threshold | Race</p></div>
+      <div class="field" style="grid-column:1/-1"><label style="display:flex;gap:8px;align-items:center;font-weight:600;font-size:13.5px"><input type="checkbox" id="setOsm"> Look up which way rivers flow</label><p class="note">Sends a rough box around a route (about 1 km, never the track) to OpenStreetMap when you tap "Find downstream" on a session. Answers are remembered per place. <button class="linkbtn" id="flowForget">Forget saved river directions</button></p></div>
       <div class="field" style="grid-column:1/-1"><label style="display:flex;gap:8px;align-items:center;font-weight:600;font-size:13.5px"><input type="checkbox" id="setSwap"> Swap left and right</label><p class="note">Tick this if Catch calls your left strokes right ones. <button type="button" class="help" data-help="swap" aria-label="About swapping left and right" aria-expanded="false">?</button></p></div>
     </div>
   </div>
   <div class="card">
-    <details class="about"><summary><h3 style="display:inline">About and privacy</h3></summary><p class="note" style="max-width:64ch;margin-top:4px">Without an account, everything stays in this browser on this device. If you sign in, your sessions are also saved to a database in London (Supabase), locked so only your account can read them. GPS is only used while a live session is recording. Route maps show your full route, start and finish included, and only you can see them. Uploading to Strava sends the full session, route included, to Strava, where Strava's own privacy settings apply: set up a privacy zone there to hide where you launch. There are no ads, cookies or analytics. Deleting your account removes all your sessions from the database.</p></details>
+    <details class="about"><summary><h3 style="display:inline">About and privacy</h3></summary><p class="note" style="max-width:64ch;margin-top:4px">Without an account, everything stays in this browser on this device. If you sign in, your sessions are also saved to a database in London (Supabase), locked so only your account can read them. GPS is only used while a live session is recording. Route maps show your full route, start and finish included, and only you can see them. Uploading to Strava sends the full session, route included, to Strava, where Strava's own privacy settings apply: set up a privacy zone there to hide where you launch. If you turn on river lookups, a rough box around that route (about 1 km) is sent to OpenStreetMap to find the river. There are no ads, cookies or analytics. Deleting your account removes all your sessions from the database.</p></details>
   </div>
   <div class="card">
     <div class="lab"><h3>Your data</h3><button type="button" class="help" data-help="data" aria-label="About your data" aria-expanded="false">?</button></div>
@@ -758,7 +779,7 @@ function blockStats(arr, hasGps) {
 }
 
 function analyze(s) {
-  const key = settingsVer + '|' + (s.gps ? s.gps.length : 0) + '|' + s.strokes.length + '|' + (s.gpsShift || 0);
+  const key = settingsVer + '|' + Tags.ver + '|' + (s.gps ? s.gps.length : 0) + '|' + s.strokes.length + '|' + (s.gpsShift || 0);
   const c = anCache.get(s.id); if (c && c.key === key) return c.A;
   const st = s.strokes.map(a => ({ t: a[0], side: settings.swap ? 1 - a[1] : a[1], dur: a[2], water: a[3], gyro: a[4], tilt: a[5], inten: a[6], rate: 60000 / a[2] })).sort((a, b) => a.t - b.t);
   const n = st.length;
@@ -798,6 +819,7 @@ function analyze(s) {
   const bins = [];
   if (hasGps) for (let i = 0; i + 12 <= n; i += 12) {
     const b = st.slice(i, i + 12); if (b.some(x => x.spd == null)) continue;
+    if (b[11].t + b[11].dur - b[0].t > 12 * 2500) continue;   // a stop or portage inside this block
     const d = sum(b.map(x => x.dur)); const dist = sum(b.map(x => x.spd * x.dur / 1000));
     bins.push({ t: b[0].t, rate: 60000 * 12 / d, dps: dist / 12, speed: dist / (d / 1000) });
   }
@@ -811,6 +833,21 @@ function analyze(s) {
   const A = { st, n, hasGps, pieces, whole, work, zones, bins, fit, dpsAt, t0: st[0]?.t, t1: st[n - 1] ? st[n - 1].t + st[n - 1].dur : 0 };
   A.bests = hasGps ? bestEfforts(G) : {};
   A.rateAt = t => { if (!n || t < A.t0 - 5000 || t > A.t1 + 5000) return null; let lo = 0, hi = n - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (st[m].t <= t) lo = m; else hi = m; } return st[lo].sm; };
+  // portages: strokes stop for 25 s+ but GPS keeps moving at walking/running pace (carrying the boat)
+  A.portages = findPortages(s, st, G);
+  A.portageTime = sum(A.portages.map(p => p.time));
+  // training portages (not raced) are left out of best efforts; raced ones count
+  const skipBest = A.portages.filter(p => !portageRaced(s.id, p)).map(p => [p.t0, p.t1]);
+  for (const D of PB_DISTS) if (A.bests[D] && skipBest.some(([a, b]) => A.bests[D].start < b && A.bests[D].start + A.bests[D].time > a)) {
+    const alt = bestEfforts(G, skipBest)[D]; if (alt) A.bests[D] = alt; else delete A.bests[D];
+  }
+  // efforts tagged "on a wash": their time ranges are left out of speed modelling
+  A.washRanges = pieces.filter(p => effortTag(s.id, p) === 'wash').map(p => [st[p.a].t, st[p.b].t + st[p.b].dur]);
+  const inWash = (t0, t1 = t0) => A.washRanges.some(([a, b]) => t0 < b && t1 > a);
+  for (const b of bins) b.wash = inWash(b.t, b.t + 12 * 600);
+  for (const D of PB_DISTS) if (A.bests[D]) A.bests[D].wash = inWash(A.bests[D].start, A.bests[D].start + A.bests[D].time);
+  try { A.river = A.hasGps ? riverLegs(s.gps, A) : null; } catch (e) { A.river = null; }
+  if (A.river && A.river.correct) for (const b of A.bins) b.speedC = A.river.correct(b.t, b.speed);
   A.insights = buildInsights(A);
   anCache.set(s.id, { key, A });
   return A;
@@ -818,7 +855,45 @@ function analyze(s) {
 
 // Fastest time over set distances, from smoothed GPS speed
 const PB_DISTS = [200, 500, 1000];
-function bestEfforts(G) {
+/* ---------- Group paddling: who led each effort ----------
+   Sitting on someone's wash lets you go faster for the same work, so efforts on a wash
+   would fool the speed model, the current estimate and your PBs. You tag efforts
+   (Led / On a wash / Solo); wash efforts are then left out of those. Stored on this device. */
+const Tags = { st: {}, ver: 0 };
+(() => { let x = null; try { x = JSON.parse(localStorage.getItem('catch-tags') || 'null'); } catch (e) { }
+  if (x && typeof x === 'object') for (const [sid, m] of Object.entries(x).slice(0, 3000)) { if (!/^[\w.-]{1,64}$/.test(sid) || !m || typeof m !== 'object') continue; const o = {}; for (const [k, v] of Object.entries(m).slice(0, 200)) if (/^\d{1,12}$/.test(k) && ['lead', 'wash', 'solo'].includes(v)) o[k] = v; Tags.st[sid] = o; } })();
+const tagKey = t0 => String(Math.round(t0 / 10000));
+const effortTag = (sid, p) => (Tags.st[sid] || {})[tagKey(p.t0)] || null;
+function setEffortTag(sid, p, v) { const m = Tags.st[sid] || (Tags.st[sid] = {}); if (v) m[tagKey(p.t0)] = v; else delete m[tagKey(p.t0)]; Tags.ver++; anCache.clear(); if (ML) ML.cache = null; try { localStorage.setItem('catch-tags', JSON.stringify(Tags.st)); } catch (e) { } }
+const TAG_LABEL = { lead: 'Led', wash: 'On a wash', solo: 'Solo' };
+// boat class and which portages were raced, per session (on this device)
+const Meta = { st: {} };
+(() => { let x = null; try { x = JSON.parse(localStorage.getItem('catch-meta') || 'null'); } catch (e) { }
+  if (x && typeof x === 'object') for (const [sid, m] of Object.entries(x).slice(0, 3000)) { if (!/^[\w.-]{1,64}$/.test(sid) || !m || typeof m !== 'object') continue;
+    const o = {}; if (['K1', 'K2', 'K4'].includes(m.boat)) o.boat = m.boat;
+    if (m.raced && typeof m.raced === 'object') { o.raced = {}; for (const [k, v] of Object.entries(m.raced).slice(0, 100)) if (/^\d{1,12}$/.test(k)) o.raced[k] = !!v; }
+    Meta.st[sid] = o; } })();
+const metaOf = sid => Meta.st[sid] || {};
+function setMeta(sid, fn) { const m = Meta.st[sid] || (Meta.st[sid] = {}); fn(m); Tags.ver++; anCache.clear(); if (ML) ML.cache = null; try { localStorage.setItem('catch-meta', JSON.stringify(Meta.st)); } catch (e) { } }
+const boatOf = s => metaOf(s.id).boat || 'K1';
+const portageRaced = (sid, pg) => !!(metaOf(sid).raced || {})[tagKey(pg.t0)];
+function findPortages(s, st, G) {
+  if (!G || st.length < 40) return [];
+  const out = [];
+  for (let i = 0; i + 1 < st.length; i++) {
+    const a = st[i].t + st[i].dur, b = st[i + 1].t, gap = b - a;
+    if (gap < 25000 || gap > 20 * 60000) continue;
+    // GPS speeds in the middle of the gap (skip the glide at the start and the launch at the end)
+    const vs = [], ts = [];
+    for (let k = 0; k < G.t.length; k++) if (G.t[k] > a + 6000 && G.t[k] < b - 4000) { vs.push(G.v[k]); ts.push(G.t[k]); }
+    if (vs.length < 8) continue;
+    const med = quantile(vs, 0.5), moving = vs.filter(v => v > 0.8).length / vs.length;
+    let dist = 0; for (let k = 0; k < G.t.length - 1; k++) if (G.t[k] >= a && G.t[k + 1] <= b) { const dt = (G.t[k + 1] - G.t[k]) / 1000; if (dt > 0 && dt < 15) dist += (G.v[k] + G.v[k + 1]) / 2 * dt; }
+    if (med >= 1.0 && med <= 5.0 && moving > 0.6 && dist >= 40) out.push({ idx: out.length + 1, t0: a, t1: b, time: gap, dist, speed: dist / (gap / 1000) });
+  }
+  return out;
+}
+function bestEfforts(G, skip) {
   if (!G || G.t.length < 10) return {};
   const t = G.t, d = [0];
   for (let i = 1; i < t.length; i++) { const dt = (t[i] - t[i - 1]) / 1000; d.push(d[i - 1] + (dt > 0 && dt < 15 ? (G.v[i] + G.v[i - 1]) / 2 * dt : 0)); }
@@ -831,6 +906,7 @@ function bestEfforts(G) {
       if (d[j] - d[i] < D) continue;
       const seg = d[i + 1] - d[i], frac = seg > 0 ? clamp((d[j] - d[i] - D) / seg, 0, 1) : 0;
       const ts = t[i] + frac * (t[i + 1] - t[i]), time = t[j] - ts;
+      if (skip && skip.some(([a, b]) => ts < b && t[j] > a)) continue;
       if (!best || time < best.time) best = { time, start: ts };
     }
     if (best) out[D] = best;
@@ -839,7 +915,7 @@ function bestEfforts(G) {
 }
 function allTimeBests() {
   const out = {};
-  for (const s of sessions) { if (!s.timeKnown) continue; const b = analyze(s).bests; for (const D of PB_DISTS) if (b[D] && (!out[D] || b[D].time < out[D].time)) out[D] = { ...b[D], id: s.id, name: s.name, date: s.start }; }
+  for (const s of sessions) { if (!s.timeKnown) continue; const b = analyze(s).bests; for (const D of PB_DISTS) if (b[D] && !b[D].wash && (!out[D] || b[D].time < out[D].time)) out[D] = { ...b[D], id: s.id, name: s.name, date: s.start }; }
   return out;
 }
 const fmtTime = ms => { const s = ms / 1000; return s < 60 ? s.toFixed(1) + ' s' : `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`; };
@@ -1009,34 +1085,67 @@ function makePaddler(seed, P) {
 }
 const PLANS = {
   intervals: { name: '6 × 3 min at race pace', segs: [[600, 72], ...Array.from({ length: 6 }, () => [[180, 112, 1], [90, 54]]).flat(), [480, 66]] },
-  steady: { name: 'Steady 45 min endurance', segs: [[300, 66], [2700, 80], [300, 62]] },
+  steady: { name: 'Steady 45 min endurance', segs: [[300, 66], [1200, 80], [75, 'P'], [1425, 80], [300, 62]] },   // includes a 75 s portage
   pyramid: { name: 'Pyramid 1-2-3-2-1 min', segs: [[540, 72], [60, 118, 1], [60, 52], [120, 112, 1], [90, 52], [180, 106, 1], [120, 52], [120, 112, 1], [90, 52], [60, 118, 1], [420, 64]] },
   threshold: { name: '3 × 8 min threshold', segs: [[600, 72], [480, 100, 1], [180, 56], [480, 100, 1], [180, 56], [480, 100, 1], [420, 64]] },
 };
+// one fixed demo river so every demo session follows the same water
+const DEMO_RIVER = (() => {
+  const pts = [[53.3811, -1.4701]]; let la = 53.3811, lo = -1.4701; const ds = 20, L = 2800;
+  for (let s = ds; s <= L + ds; s += ds) { const hd = 0.9 + 0.55 * Math.sin(s / 420) + 0.3 * Math.sin(s / 160); la += Math.cos(hd) * ds / 111320; lo += Math.sin(hd) * ds / (111320 * Math.cos(la * Math.PI / 180)); pts.push([la, lo]); }
+  return { pts, ds, L };
+})();
+function demoRiverPoint(pos, dir) {
+  const R = DEMO_RIVER, i = clamp(Math.floor(pos / R.ds), 0, R.pts.length - 2), f = clamp(pos / R.ds - i, 0, 1);
+  const [a1, o1] = R.pts[i], [a2, o2] = R.pts[i + 1];
+  const la = a1 + (a2 - a1) * f, lo = o1 + (o2 - o1) * f;
+  // keep to the right-hand side of the river: about 7 m off the centre line
+  const dy = (a2 - a1) * 111320, dx = (o2 - o1) * 111320 * Math.cos(la * Math.PI / 180), n = Math.hypot(dx, dy) || 1;
+  const off = 7 * dir; return [la + (-dx / n) * off / 111320, lo + (dy / n) * off / (111320 * Math.cos(la * Math.PI / 180))];
+}
 function simulateSession(planKey, seed, start, P) {
   const pad = makePaddler(seed, P), r = pad.r, plan = PLANS[planKey];
   let t = start, side = 0, rate = plan.segs[0][1]; const strokes = [], sp = [];
+  let hardN = -1;
   for (const [secs, tgt, hard] of plan.segs) {
-    const s0 = t;
+    if (tgt === 'P') { sp.push([t, t + secs * 1000, 3.1]); t += secs * 1000; continue; }   // portage: out of the boat, running ~3 m/s
+    const s0 = t; if (hard) hardN++;
+    const washBoost = hard && (P.wash || []).includes(hardN) ? 1.08 : 1;   // demo: sat on a teammate's wash for this effort
     while (t - s0 < secs * 1000) {
       const prog = (t - s0) / (secs * 1000), fat = hard ? prog : 0;
       rate += ((tgt + (hard ? prog * 3 : 0) + gauss(r) * 1.3) - rate) * 0.3;
       const k = pad.stroke(side, rate, fat);
       strokes.push([Math.round(t), side, Math.round(k.dur), Math.round(k.water), Math.round(k.gyro), Math.round(k.tilt), Math.round(k.inten), null]);
-      sp.push([t, t + k.dur, pad.dps(rate, fat) * 1000 / k.dur]);
+      sp.push([t, t + k.dur, pad.dps(rate, fat) * washBoost * 1000 / k.dur]);
       t += k.dur; side ^= 1;
     }
   }
-  // GPS at 1 Hz: boat speed with inertia + noise, position along a gently winding course
-  const gps = []; let v = sp[0][2], j = 0, lat = 53.3811, lon = -1.4701, hd = r() * 6.28;
-  for (let g = start; g < t; g += 1000) {
+  // GPS at 1 Hz on a river: out-and-back laps between the club pontoon (s = 0) and a turn
+  // 2.8 km upstream, spin turns at each end, a current that helps downstream, and a cool-down
+  // paddle at the end so every session finishes back at the pontoon like a real club session.
+  const L = DEMO_RIVER.L, cur = 0.12 + r() * 0.22;          // current, m/s (flows towards the pontoon)
+  const gps = []; let v = sp[0][2], j = 0, pos = 0, dir = 1, turnLeft = 0;
+  const step = g => {
     while (j < sp.length - 1 && sp[j][1] < g) j++;
-    v += (sp[j][2] - v) * 0.35;
-    const meas = Math.max(0, v + gauss(r) * 0.07);
-    hd += gauss(r) * 0.03; lat += Math.cos(hd) * v / 111320; lon += Math.sin(hd) * v / (111320 * Math.cos(lat * Math.PI / 180));
-    gps.push([g, +meas.toFixed(3), +lat.toFixed(6), +lon.toFixed(6)]);
+    const water = turnLeft > 0 ? 0.7 : sp[j][2];
+    v += (water - v) * 0.35;
+    const ground = Math.max(0.2, v - dir * cur);            // upstream fights the current, downstream gets a push
+    pos += dir * ground; if (turnLeft > 0) turnLeft--;
+    if ((dir > 0 && pos >= L) || (dir < 0 && pos <= 0 && !coolDown)) { dir = -dir; turnLeft = 12; pos = clamp(pos, 0, L); }
+    const [la, lo] = demoRiverPoint(pos, dir);
+    gps.push([g, +Math.max(0, ground + gauss(r) * 0.07).toFixed(3), +la.toFixed(6), +lo.toFixed(6)]);
+  };
+  let coolDown = false;
+  for (let g = start; g < t; g += 1000) step(g);
+  // paddle home: easy strokes until back at the pontoon
+  coolDown = true; if (dir > 0) { dir = -1; turnLeft = 12; }
+  let guard = 0;
+  while (pos > 8 && guard++ < 4000) {
+    const k = pad.stroke(side, 62, 0); strokes.push([Math.round(t), side, Math.round(k.dur), Math.round(k.water), Math.round(k.gyro), Math.round(k.tilt), Math.round(k.inten), null]);
+    sp.push([t, t + k.dur, pad.dps(62, 0) * 1000 / k.dur]); t += k.dur; side ^= 1;
+    while (gps[gps.length - 1][0] + 1000 < t) step(gps[gps.length - 1][0] + 1000);
   }
-  return { strokes, gps, end: t };
+  return { strokes, gps, end: t, current: cur };
 }
 async function addDemoSessions() {
   const now = new Date(); const day = 86400000;
@@ -1044,7 +1153,7 @@ async function addDemoSessions() {
   let k = 0;
   for (const [plan, ago, fit, ad, ai] of list) {
     const d = new Date(now.getTime() - ago * day); d.setHours(17, 40, 0, 0);
-    const sim = simulateSession(plan, 1000 + k, d.getTime(), { fitness: fit, asymDur: ad, asymInt: ai, fade: 0.08 - k * 0.008 });
+    const sim = simulateSession(plan, 1000 + k, d.getTime(), { fitness: fit, asymDur: ad, asymInt: ai, fade: 0.08 - k * 0.008, wash: plan === 'intervals' ? [1, 4] : [] });
     await saveSession({ id: 'demo-' + k, name: PLANS[plan].name, start: sim.strokes[0][0], end: sim.end, source: 'demo', timeKnown: true, notes: '', rpe: null, strokes: sim.strokes, gps: sim.gps });
     k++;
   }
@@ -1100,7 +1209,7 @@ const BLE = {
     await this.readStatus();
     this.connected = true;
   },
-  setStatus(dv) { this.status = { records: dv.getUint32(0, true), bootId: dv.getUint16(4, true), millis: dv.getUint32(6, true), mv: dv.getUint16(10, true), flashOk: !!dv.getUint8(12), fw: dv.getUint8(13), gps: dv.byteLength >= 18 ? { state: dv.getUint8(14), used: dv.getUint8(15), heard: dv.getUint8(16), snr: dv.getUint8(17) } : null }; this.statusAt = Date.now(); if (curView === 'sensor') renderSensor(); },
+  setStatus(dv) { this.status = { records: dv.getUint32(0, true), bootId: dv.getUint16(4, true), millis: dv.getUint32(6, true), mv: dv.getUint16(10, true), flashOk: !!dv.getUint8(12), fw: dv.getUint8(13), gps: dv.byteLength >= 18 ? { state: dv.getUint8(14), used: dv.getUint8(15), heard: dv.getUint8(16), snr: dv.getUint8(17) } : null, flags: dv.byteLength >= 20 ? dv.getUint8(18) : null, memPct: dv.byteLength >= 20 ? dv.getUint8(19) : null }; this.statusAt = Date.now(); if (curView === 'sensor') renderSensor(); },
   async readStatus() { this.setStatus(await this.op(() => this.ch.status.readValue())); },
   bootOffset() { return this.status ? this.statusAt - this.status.millis : null; },
   disconnect() { try { this.dev?.gatt?.disconnect(); } catch (e) { } this.connected = false; },
@@ -1169,6 +1278,204 @@ function onGps(pos) {
   if (v == null || isNaN(v)) v = 0;
   if (c.accuracy && c.accuracy > 40) return; // ignore poor fixes
   Live.gps.push([t, +v.toFixed(3), c.latitude, c.longitude]);
+}
+/* ---------- River laps: find turns, split into legs, estimate the current ----------
+   On a river you paddle out and back, so half your legs get a push from the current (and
+   often the wind) and half fight it. Speed alone would make you look fast downstream and
+   slow upstream. Catch spots each turn (the heading flips ~180°), labels legs alternately,
+   and fits   speed = a + b·rate + d·c   (d = +1 / −1 by leg direction) to estimate c, the
+   combined help from current and wind. Corrected speed = speed − d·c. */
+function riverLegs(gps, A) {
+  const P = (gps || []).filter(p => isFinite(p[2]) && isFinite(p[3])).sort((a, b) => a[0] - b[0]);
+  if (P.length < 120) return null;
+  const head = new Array(P.length).fill(null), W = 6;
+  for (let i = W; i < P.length - W; i++) {
+    const a = P[i - W], b = P[i + W], dy = (b[2] - a[2]) * 111320, dx = (b[3] - a[3]) * 111320 * Math.cos(a[2] * Math.PI / 180);
+    if (Math.hypot(dx, dy) > 12) head[i] = Math.atan2(dx, dy);
+  }
+  const turns = []; const K = 15;
+  for (let i = K; i < P.length - K; i++) {
+    const h1 = head[i - K], h2 = head[i + K]; if (h1 == null || h2 == null) continue;
+    let d = Math.abs(h2 - h1) % (2 * Math.PI); if (d > Math.PI) d = 2 * Math.PI - d;
+    if (d > 2.6) { const t = P[i][0]; if (!turns.length || t - turns[turns.length - 1] > 60000) turns.push(t); else turns[turns.length - 1] = (turns[turns.length - 1] + t) / 2; }
+  }
+  if (!turns.length) return { turns: [], legs: 1, laps: 0 };
+  const dirAt = t => { let k = 0; while (k < turns.length && t > turns[k]) k++; return k % 2 ? -1 : 1; };
+  const nearTurn = t => turns.some(x => Math.abs(t - x) < 25000);
+  const out = { turns, legs: turns.length + 1, laps: Math.floor((turns.length + 1) / 2), dirAt };
+  const bounds = [P[0][0], ...turns, P[P.length - 1][0] + 1];
+  out.legList = bounds.slice(0, -1).map((t0, k) => {
+    const seg = P.filter(p => p[0] >= t0 + 20000 && p[0] < bounds[k + 1] - 20000); if (seg.length < 10) return null;
+    const a = seg[0], b = seg[seg.length - 1];
+    return { k, parity: k % 2 ? -1 : 1, pts: seg, dx: (b[3] - a[3]) * 111320 * Math.cos(a[2] * Math.PI / 180), dy: (b[2] - a[2]) * 111320 };
+  }).filter(Boolean);
+  // fit the current from 12-stroke blocks away from turns
+  const B = (A.bins || []).filter(b => !b.wash && !nearTurn(b.t) && b.speed > 0.5 && b.speed < 7);
+  const pos = B.filter(b => dirAt(b.t) > 0).length, neg = B.length - pos;
+  if (B.length < 30 || pos < B.length * 0.15 || neg < B.length * 0.15) return out;
+  // least squares on [1, rate, dir]
+  let S = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], y = [0, 0, 0];
+  for (const b of B) { const f = [1, b.rate, dirAt(b.t)]; for (let i = 0; i < 3; i++) { y[i] += f[i] * b.speed; for (let k = 0; k < 3; k++) S[i][k] += f[i] * f[k]; } }
+  const det3 = m => m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
+  const D = det3(S); if (Math.abs(D) < 1e-9) return out;
+  const col = (k) => S.map((row, i) => row.map((v, c) => c === k ? y[i] : v));
+  const w = [0, 1, 2].map(k => det3(col(k)) / D);
+  const res = B.map(b => b.speed - (w[0] + w[1] * b.rate + w[2] * dirAt(b.t))); const se = Math.sqrt(sum(res.map(e => e * e)) / Math.max(1, B.length - 3));
+  const seC = se / Math.sqrt(B.length);   // rough standard error of the direction term
+  const c = w[2];
+  if (Math.abs(c) < 1.5 && Math.abs(c) > 3 * seC && Math.abs(c) > 0.04) {
+    out.current = Math.abs(c); out.withDir = c > 0 ? 1 : -1;   // which legs had the push
+    out.correct = (t, v) => v == null ? v : v - dirAt(t) * c;
+  }
+  return out;
+}
+/* ---------- Which way does the river flow? ----------
+   OpenStreetMap draws every river and stream pointing DOWNSTREAM (a mapping rule), so
+   matching your legs to the nearest river line tells us which legs went downstream.
+   Canals have no real current. Results are remembered per session and per stretch of
+   water (about 2 km squares), so the lookup only happens once per place.
+   Opt-in: only a rough box around your route (rounded to ~1 km) is sent, never the track. */
+const Flow = { st: null };
+function flowLoad() {
+  let x = null; try { x = JSON.parse(localStorage.getItem('catch-flow') || 'null'); } catch (e) { }
+  const o = { optIn: false, sessions: {}, areas: {} };
+  const okSide = v => v === 1 || v === -1 || v === 0;
+  if (x && typeof x === 'object') {
+    o.optIn = x.optIn === true;
+    for (const [k, v] of Object.entries(x.sessions || {}).slice(0, 3000)) if (/^[\w.-]{1,64}$/.test(k) && v && okSide(v.down)) o.sessions[k] = { down: v.down, src: ['osm', 'manual', 'area', 'demo'].includes(v.src) ? v.src : 'manual', name: String(v.name || '').slice(0, 80), type: String(v.type || '').slice(0, 20) };
+    for (const [k, v] of Object.entries(x.areas || {}).slice(0, 500)) if (/^-?\d+_-?\d+$/.test(k) && v && Array.isArray(v.ref) && v.ref.length === 2 && v.ref.every(n => Number.isFinite(+n)) && okSide(v.down))
+      o.areas[k] = { ref: v.ref.map(Number), down: v.down, src: v.src === 'osm' ? 'osm' : 'manual', name: String(v.name || '').slice(0, 80), type: String(v.type || '').slice(0, 20) };
+  }
+  Flow.st = o;
+}
+function flowSave() { try { localStorage.setItem('catch-flow', JSON.stringify(Flow.st)); } catch (e) { } }
+flowLoad();
+const areaKey = (la, lo) => `${Math.round(la * 50)}_${Math.round(lo * 30)}`;   // ~2 km squares
+// what we know about this session's flow: { down: +1/-1 (which leg parity went downstream) or 0 (no current), src, name, type }
+function flowFor(s, A) {
+  const R = A.river; if (!R || !R.legList || !R.legList.length) return null;
+  if (s.source === 'demo') return { down: -1, src: 'demo', name: 'Demo river', type: 'river' };   // demo current flows back to the pontoon
+  const known = Flow.st.sessions[s.id]; if (known) return known;
+  // same stretch of water as before? compare this session's legs with the remembered downstream direction
+  const L0 = R.legList[0], a = Flow.st.areas[areaKey(L0.pts[0][2], L0.pts[0][3])];
+  if (a) {
+    if (a.down === 0) return { down: 0, src: 'area', name: a.name, type: a.type };
+    let vote = 0; for (const L of R.legList) vote += L.parity * Math.sign(L.dx * a.ref[0] + L.dy * a.ref[1]);
+    if (vote) return { down: vote > 0 ? 1 : -1, src: 'area', name: a.name, type: a.type };
+  }
+  return null;
+}
+function rememberFlow(s, A, res) {
+  Flow.st.sessions[s.id] = res;
+  const R = A.river, L0 = R.legList[0];
+  if (res.down !== 0) {
+    // a unit vector along a downstream leg, so later sessions on this stretch can be matched without asking again
+    const Ld = R.legList.find(L => L.parity === res.down) || L0; const n = Math.hypot(Ld.dx, Ld.dy) || 1;
+    Flow.st.areas[areaKey(L0.pts[0][2], L0.pts[0][3])] = { ref: [Ld.dx / n, Ld.dy / n], down: 1, src: res.src === 'osm' ? 'osm' : 'manual', name: res.name || '', type: res.type || '' };
+  } else Flow.st.areas[areaKey(L0.pts[0][2], L0.pts[0][3])] = { ref: [0, 0], down: 0, src: res.src === 'osm' ? 'osm' : 'manual', name: res.name || '', type: res.type || '' };
+  flowSave();
+}
+async function osmLookup(s, A) {
+  const R = A.river, pts = R.legList.flatMap(L => L.pts);
+  const la = pts.map(p => p[2]), lo = pts.map(p => p[3]);
+  // rough box: rounded outwards to 0.01° (~1 km), never the track itself
+  const S = Math.floor(Math.min(...la) * 100) / 100, N = Math.ceil(Math.max(...la) * 100) / 100, W = Math.floor(Math.min(...lo) * 100) / 100, E = Math.ceil(Math.max(...lo) * 100) / 100;
+  if (N - S > 0.3 || E - W > 0.5) throw new Error('route covers too big an area to look up');
+  const q = `[out:json][timeout:20];way["waterway"~"^(river|stream|canal|tidal_channel)$"](${S},${W},${N},${E});out tags geom;`;
+  const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 25000);
+  let j; try { const r = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: new URLSearchParams({ data: q }), signal: ctl.signal }); if (!r.ok) throw new Error('OpenStreetMap is busy (' + r.status + ')'); j = await r.json(); } finally { clearTimeout(tm); }
+  // untrusted: keep only numbers and short text
+  const ways = (Array.isArray(j && j.elements) ? j.elements : []).filter(e => e && e.type === 'way' && Array.isArray(e.geometry) && e.geometry.length > 1).slice(0, 400)
+    .map(e => ({ type: String(e.tags && e.tags.waterway || '').slice(0, 20), name: String(e.tags && e.tags.name || '').slice(0, 80), g: e.geometry.slice(0, 5000).map(p => [+p.lat, +p.lon]).filter(p => isFinite(p[0]) && isFinite(p[1])) }));
+  if (!ways.length) return { found: false };
+  // match each leg's movement to the nearest river segment (within 80 m)
+  const lat0 = la[0], kx = 111320 * Math.cos(lat0 * Math.PI / 180), ky = 111320;
+  const segs = []; for (const w of ways) for (let i = 0; i + 1 < w.g.length; i++) segs.push({ w, ax: w.g[i][1] * kx, ay: w.g[i][0] * ky, bx: w.g[i + 1][1] * kx, by: w.g[i + 1][0] * ky });
+  const nearest = (x, y) => { let best = null, bd = 80 * 80; for (const sg of segs) { const vx = sg.bx - sg.ax, vy = sg.by - sg.ay, L2 = vx * vx + vy * vy || 1; const t = clamp(((x - sg.ax) * vx + (y - sg.ay) * vy) / L2, 0, 1); const dx = sg.ax + t * vx - x, dy = sg.ay + t * vy - y, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = sg; } } return best; };
+  let vote = 0, matched = 0, tried = 0; const typeVotes = {}, nameVotes = {};
+  for (const L of R.legList) {
+    const P = L.pts.filter((p, i) => i % 5 === 0);
+    for (let i = 0; i + 1 < P.length; i++) {
+      const x1 = P[i][3] * kx, y1 = P[i][2] * ky, x2 = P[i + 1][3] * kx, y2 = P[i + 1][2] * ky; tried++;
+      const sg = nearest((x1 + x2) / 2, (y1 + y2) / 2); if (!sg) continue; matched++;
+      const dot = (x2 - x1) * (sg.bx - sg.ax) + (y2 - y1) * (sg.by - sg.ay);
+      vote += L.parity * Math.sign(dot);
+      typeVotes[sg.w.type] = (typeVotes[sg.w.type] || 0) + 1; if (sg.w.name) nameVotes[sg.w.name] = (nameVotes[sg.w.name] || 0) + 1;
+    }
+  }
+  if (matched < Math.max(10, tried * 0.4)) return { found: false };
+  const type = Object.entries(typeVotes).sort((a, b) => b[1] - a[1])[0][0], name = (Object.entries(nameVotes).sort((a, b) => b[1] - a[1])[0] || [''])[0];
+  if (type === 'canal') return { found: true, res: { down: 0, src: 'osm', name, type } };
+  if (Math.abs(vote) < matched * 0.3) return { found: false };   // too mixed to trust
+  return { found: true, res: { down: vote > 0 ? 1 : -1, src: 'osm', name, type } };
+}
+function flowChooser(s, A, onDone) {
+  const m = $('#modal'); const R = A.river;
+  $('#modalBox').innerHTML = `<h3>Which way was downstream?</h3><p class="note" style="margin:8px 0 12px">Your session has ${R.legs} legs. Leg 1 is the one you paddled first, from your start to the first turn.</p>
+    <div style="display:grid;gap:8px"><button class="ghost" data-d="1">Leg 1 went <b>downstream</b> (with the flow)</button><button class="ghost" data-d="-1">Leg 1 went <b>upstream</b> (against the flow)</button><button class="ghost" data-d="0">No current here (lake, canal, still water)</button><button class="ghost" data-d="x">Cancel</button></div>`;
+  m.style.display = 'flex'; requestAnimationFrame(() => m.classList.add('in'));
+  const close = () => { m.classList.remove('in'); setTimeout(() => { if (!m.classList.contains('in')) m.style.display = 'none'; }, 180); };
+  $$('#modalBox [data-d]').forEach(b => b.onclick = () => { close(); if (b.dataset.d === 'x') return; rememberFlow(s, A, { down: +b.dataset.d, src: 'manual', name: '', type: '' }); onDone(); });
+}
+// how this effort's speed compares with what your model expects at that rate (current taken out)
+function portageCard(s, A) {
+  if (!A.portages || !A.portages.length) return '';
+  const raced = A.portages.filter(p => portageRaced(s.id, p)), racedT = sum(raced.map(p => p.time));
+  const paddleT = A.whole.time - A.portageTime;
+  const pace = p => { const sk = 1000 / Math.max(0.3, p.speed); return `${Math.floor(sk / 60)}:${String(Math.round(sk % 60)).padStart(2, '0')} /km`; };
+  return `<div class="card"><h3>Portages ${HELP_BTN('portage')}</h3><p class="note">Found ${A.portages.length} place${A.portages.length > 1 ? 's' : ''} where your strokes stopped but you kept moving at running pace. Tick the ones that were raced.</p>
+    <div class="scroll"><table><thead><tr><th>#</th><th>Raced</th><th>Start</th><th>Time</th><th>Distance</th><th>Pace</th></tr></thead><tbody>
+    ${A.portages.map(p => `<tr><td>${p.idx}</td><td><input type="checkbox" class="pgRaced" data-pg="${p.idx}" ${portageRaced(s.id, p) ? 'checked' : ''} aria-label="Portage ${p.idx} was raced"></td><td>${elapsedFmt((p.t0 - A.t0) / 60000)}</td><td>${fmtDur(p.time)}</td><td>${Math.round(p.dist)} m</td><td>${pace(p)}</td></tr>`).join('')}
+    </tbody></table></div>
+    <p class="note" style="margin-top:8px">Paddling time ${fmtDur(paddleT)} + portages ${fmtDur(A.portageTime)}${raced.length ? ` (raced: ${fmtDur(racedT)})` : ''}. Splits, rate and distance per stroke only use paddling. Best efforts skip portages you haven't ticked as raced.</p></div>`;
+}
+function effortVsUsual(s, A, p) {
+  if (!p.speed || !A.hasGps) return null;
+  let M; try { M = mlTrain(); } catch (e) { return null; }
+  if (!M || !M.speed) return null;
+  const pr = M.speed.at(p.rate); if (!pr) return null;
+  const mid = (A.st[p.a].t + A.st[p.b].t) / 2;
+  const v = A.river && A.river.correct ? A.river.correct(mid, p.speed) : p.speed;
+  return (v - pr.m) / pr.m;
+}
+function groupCell(s, A, p) {
+  const tag = effortTag(s.id, p), r = effortVsUsual(s, A, p);
+  const hint = r == null ? '' : r >= 0.06 && tag !== 'wash' ? `<div class="note" style="font-size:11.5px">${Math.round(r * 100)}% faster than usual: on a wash?</div>` : r <= -0.06 && !tag ? `<div class="note" style="font-size:11.5px">${Math.round(-r * 100)}% slower than usual: leading?</div>` : '';
+  return `<button class="tagbtn${tag ? ' on' : ''}" data-tag="${p.idx}">${tag ? TAG_LABEL[tag] : 'Tag'}</button>${hint}`;
+}
+function riverNote(A, s) {
+  const R = A.river; if (!R || !R.turns.length) return '';
+  const legs = `${R.legs} legs${R.laps ? ` (${R.laps} lap${R.laps > 1 ? 's' : ''} out and back)` : ''}`;
+  const F = s ? flowFor(s, A) : null;
+  const water = F && F.name ? esc(F.name) : F && F.type === 'canal' ? 'Canal' : 'River';
+  const srcTxt = F ? ({ osm: 'from OpenStreetMap', manual: 'set by you', area: 'remembered for this stretch', demo: 'demo' })[F.src] : '';
+  const v = A.whole.speed || 3, c = R.current, d500 = c != null ? 500 / Math.max(0.5, v - c) - 500 / (v + c) : 0;
+  let body;
+  if (F && F.down === 0) body = c == null ? `No current here, and no difference between directions today.` : `There's no current here, so the <b>${(c * 3.6).toFixed(1)} km/h</b> difference between directions (about <b>${Math.round(d500)} s per 500 m</b>) was <b>wind</b>.`;
+  else if (F) {
+    if (c == null) body = `Downstream legs: ${R.legList.filter(L => L.parity === F.down).map(L => L.k + 1).join(', ')}. No clear speed difference between directions today.`;
+    else if (R.withDir === F.down) body = `Going <b>downstream</b> gave about <b>${(c * 3.6).toFixed(1)} km/h</b> of help and going <b>upstream</b> cost the same: roughly <b>${Math.round(d500)} s per 500 m</b> between them at the same effort (current plus any wind).`;
+    else body = `You were faster going <b>upstream</b>, by about <b>${(c * 3.6).toFixed(1)} km/h</b>, so the <b>wind</b> must have beaten the current today.`;
+  } else body = c == null ? `No clear current or wind difference between directions today.` : `Current and wind gave about <b>${(c * 3.6).toFixed(1)} km/h</b> help one way and cost the same the other, roughly <b>${Math.round(d500)} s per 500 m</b> between directions.`;
+  const fix = c != null ? ` Your paddling model takes this out, so it learns how fast <i>you</i> are, not the water.${A.washRanges.length ? ` Efforts you tagged as on a wash are left out of this.` : ` In a group, sitting on a wash can also make efforts faster: tag those in the Efforts table so they don't skew this.`}` : '';
+  const ask = s && s.source !== 'demo' ? (F ? ` <button class="linkbtn" id="flowSet">Change</button>` : `<div class="row" style="margin-top:8px">${Flow.st.optIn ? '' : ''}<button class="ghost" id="flowOsm">Find downstream (OpenStreetMap)</button><button class="ghost" id="flowSet">Set it myself</button></div>`) : '';
+  return `<p class="note" style="margin-top:8px" id="riverNote"><b>${water}:</b> ${legs}${F ? ` · direction ${srcTxt}` : ''}. ${body}${fix}${F || c == null ? '' : ' Best efforts below are as measured, so ones on a with-the-flow leg are flattered.'}${ask}</p>`;
+}
+function bindRiver(s, A) {
+  const redo = () => { const el = $('#riverNote'); if (el) el.outerHTML = riverNote(A, s); bindRiver(s, A); };
+  const set = $('#flowSet'); if (set) set.onclick = () => flowChooser(s, A, redo);
+  const osm = $('#flowOsm'); if (osm) osm.onclick = async () => {
+    if (!Flow.st.optIn) {
+      if (!await confirmBox('Look up the river on OpenStreetMap?', 'Catch sends a rough box around your route (rounded to about 1 km, never your track) to OpenStreetMap’s free Overpass service to find the river and which way it flows. The answer is remembered for this stretch of water, so it only asks once per place. You can turn this off in Settings.', 'Look it up')) return;
+      Flow.st.optIn = true; flowSave();
+    }
+    osm.disabled = true; osm.textContent = 'Looking up…';
+    try {
+      const r = await osmLookup(s, A);
+      if (r.found) { rememberFlow(s, A, r.res); toast(r.res.down === 0 ? 'Found a canal: no current' : `Found ${r.res.name || 'the river'}`); redo(); }
+      else { toast('Couldn’t match your route to a river on OpenStreetMap. Tap “Set it myself”.', 5000); osm.disabled = false; osm.textContent = 'Find downstream (OpenStreetMap)'; }
+    } catch (e) { toast('Lookup failed: ' + errMsg(e) + '. Check your internet, or set it yourself.', 5500); osm.disabled = false; osm.textContent = 'Find downstream (OpenStreetMap)'; }
+  };
 }
 function haversine(a1, o1, a2, o2) { const R = 6371000, r = Math.PI / 180; const da = (a2 - a1) * r, dO = (o2 - o1) * r; const h = Math.sin(da / 2) ** 2 + Math.cos(a1 * r) * Math.cos(a2 * r) * Math.sin(dO / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
 
@@ -1304,7 +1611,7 @@ function renderSession() {
   const Wk = A.work;
   v.innerHTML = `
   <div class="row between"><button class="ghost" id="back">← Sessions</button>
-    <div class="row"><label class="btn ghost">Add GPS (.gpx)<input type="file" id="gpxIn" accept=".gpx,application/gpx+xml,application/xml" hidden></label><button class="ghost" id="cmpBtn">Compare</button>${STRAVA_AUTO && Cloud.user && s.source !== 'demo' ? (s.stravaId ? `<a class="btn ghost" href="https://www.strava.com/activities/${Number(s.stravaId)}" target="_blank" rel="noopener">On Strava ↗</a>` : `<button class="ghost" id="stravaBtn">Upload to Strava</button>`) : ''}<button class="primary" id="tcxBtn"${s.timeKnown ? '' : ' disabled aria-describedby="whyTcx"'}>Download for Strava</button>${s.timeKnown ? '' : '<span class="why" id="whyTcx">No real date for this session, so Strava couldn\'t place it.</span>'}<button class="ghost" id="csvBtn">Export CSV</button></div></div>
+    <div class="row"><label class="btn ghost">Add GPS (.gpx)<input type="file" id="gpxIn" accept=".gpx,application/gpx+xml,application/xml" hidden></label><button class="ghost" id="cmpBtn">Compare</button>${STRAVA_AUTO && Cloud.user && s.source !== 'demo' ? (s.stravaId ? `<a class="btn ghost" href="https://www.strava.com/activities/${Number(s.stravaId)}" target="_blank" rel="noopener">On Strava ↗</a>` : `<button class="ghost" id="stravaBtn">Upload to Strava</button>`) : ''}<button class="primary" id="tcxBtn"${s.timeKnown ? '' : ' disabled aria-describedby="whyTcx"'}>Download for Strava</button>${s.timeKnown ? '' : '<span class="why" id="whyTcx">No real date for this session, so Strava couldn\'t place it.</span>'}<button class="ghost" id="csvBtn">Export CSV</button><label class="note" style="display:inline-flex;gap:6px;align-items:center">Boat <select id="boatSel" class="inp" style="padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg)">${['K1', 'K2', 'K4'].map(b => `<option${boatOf(s) === b ? ' selected' : ''}>${b}</option>`).join('')}</select></label></div></div>
   <h1 contenteditable="true" spellcheck="false" id="sName" title="Click to rename">${esc(s.name)}</h1>
   <p class="sub">${s.timeKnown ? fmtDate(s.start) : 'Date unknown (sensor lost power before it was synced)'}</p><p class="note">${esc(srcLabel(s))}${s.gpsShift ? '. GPS lined up by start time' : ''}</p>
   <div class="tiles">
@@ -1316,17 +1623,18 @@ function renderSession() {
     ${W.speed ? tile('Avg split', fmtSplit(W.speed), '/500m') : ''}
     ${W.dps ? tile('Distance / stroke', W.dps.toFixed(2), 'm') : ''}
   </div>
-  ${PB_DISTS.some(D => A.bests[D]) ? (() => { const atb = allTimeBests(); return `<h2>Best efforts ${HELP_BTN('bests')}</h2><div class="tiles">${PB_DISTS.filter(D => A.bests[D]).map(D => { const b = A.bests[D], pb = atb[D] && atb[D].id === s.id && sessions.filter(x => analyze(x).bests[D]).length > 1; return `<div class="tile"><div class="k">Fastest ${D} m${pb ? '<span class="pb">PB</span>' : ''}</div><div class="v">${fmtTime(b.time)}</div><div class="note num">${fmtSplit(D / (b.time / 1000))} /500 m</div></div>`; }).join('')}</div>`; })() : ''}
+  ${PB_DISTS.some(D => A.bests[D]) ? (() => { const atb = allTimeBests(); return `<h2>Best efforts ${HELP_BTN('bests')}</h2><div class="tiles">${PB_DISTS.filter(D => A.bests[D]).map(D => { const b = A.bests[D], pb = atb[D] && atb[D].id === s.id && sessions.filter(x => analyze(x).bests[D]).length > 1; return `<div class="tile"><div class="k">Fastest ${D} m${pb && !b.wash ? '<span class="pb">PB</span>' : ''}${b.wash ? '<span class="chip" style="margin-left:6px">wash</span>' : ''}</div><div class="v">${fmtTime(b.time)}</div><div class="note num">${fmtSplit(D / (b.time / 1000))} /500 m</div></div>`; }).join('')}</div>`; })() : ''}
   <h2>Key takeaways</h2>
   <div class="insights">${['focus', 'good', 'info'].filter(k => A.insights.some(i => i.k === k)).map(k => `<div class="ins-group ${k}"><h3>${{ focus: 'Work on', good: 'Going well', info: 'Also noticed' }[k]}</h3>${A.insights.filter(i => i.k === k).map(i => `<div class="ins"><h4>${esc(i.h)}</h4><p>${esc(i.p)}</p></div>`).join('')}</div>`).join('')}</div>
   <div class="card"><h3>Stroke rate ${HELP_BTN('rate')}</h3><p class="note">Strokes per minute (left and right both count), smoothed over 6 strokes. Shaded areas are the efforts Catch detected.</p><div class="chart" id="cRate"></div></div>
-  ${A.hasGps ? `<div class="card"><h3>Boat speed</h3><p class="note">${speedUnit()}, GPS, smoothed over 6 s</p><div class="chart" id="cSpeed"></div></div>${(s.gps || []).some(p => isFinite(p[2])) ? `<div class="card"><h3>Route ${HELP_BTN('map')}</h3><p class="note">Coloured by stroke rate. Green dot = start, black dot = finish.</p><div class="mapbox" id="cMap"></div><div class="legend">${ZONE_NAMES.map((z, i) => `<span><i style="background:${MAP_COLORS[i]}"></i>${z}</span>`).join('')}</div></div>` : ''}` : `<div class="card"><h3>No speed data for this session</h3><p class="note">Add a .gpx from your GPS watch or Strava (button above) to get splits, distance per stroke and your efficiency curve. In live mode the phone’s GPS is used automatically.</p></div>`}
+  ${A.hasGps ? `<div class="card"><h3>Boat speed</h3><p class="note">${speedUnit()}, GPS, smoothed over 6 s</p><div class="chart" id="cSpeed"></div>${riverNote(A, s)}</div>${(s.gps || []).some(p => isFinite(p[2])) ? `<div class="card"><h3>Route ${HELP_BTN('map')}</h3><p class="note">Coloured by stroke rate. Green dot = start, black dot = finish.</p><div class="mapbox" id="cMap"></div><div class="legend">${ZONE_NAMES.map((z, i) => `<span><i style="background:${MAP_COLORS[i]}"></i>${z}</span>`).join('')}</div></div>` : ''}` : `<div class="card"><h3>No speed data for this session</h3><p class="note">Add a .gpx from your GPS watch or Strava (button above) to get splits, distance per stroke and your efficiency curve. In live mode the phone’s GPS is used automatically.</p></div>`}
+  ${portageCard(s, A)}
   <div id="usualBox"></div>
-  <div class="card"><h3>Efforts ${HELP_BTN('efforts')}</h3>${A.pieces.length ? `<p class="note">Detected where your rate rose clearly above your base pace for 30 s or more.</p><div class="scroll"><table><thead><tr><th>#</th><th>Start</th><th>Time</th>${A.hasGps ? '<th>Dist</th><th>Split</th><th>m/stroke</th>' : ''}<th>Rate</th><th>Rhythm</th><th>L/R timing</th><th>Fade</th></tr></thead><tbody>${A.pieces.map(p => {
+  <div class="card"><h3>Efforts ${HELP_BTN('efforts')}</h3>${A.pieces.length ? `<p class="note">Detected where your rate rose clearly above your base pace for 30 s or more.</p><div class="scroll"><table><thead><tr><th>#</th><th>Group ${HELP_BTN('group')}</th><th>Start</th><th>Time</th>${A.hasGps ? '<th>Dist</th><th>Split</th><th>m/stroke</th>' : ''}<th>Rate</th><th>Rhythm</th><th>L/R timing</th><th>Fade</th></tr></thead><tbody>${A.pieces.map(p => {
       const d = (p.R.dur - p.L.dur) / ((p.L.dur + p.R.dur) / 2);
       const f = p.fade ? (p.fade.dps != null ? p.fade.dps : p.fade.inten) : null;
-      return `<tr><td>${p.idx}</td><td>${elapsedFmt((p.t0 - A.t0) / 60000)}</td><td>${fmtDur(p.time)}</td>${A.hasGps ? `<td>${p.dist ? Math.round(p.dist) + ' m' : '–'}</td><td>${fmtSplit(p.speed)}</td><td>${p.dps ? p.dps.toFixed(2) : '–'}</td>` : ''}<td>${Math.round(p.rate)}</td><td>±${p.cv != null ? (p.cv * 100).toFixed(1) : '–'}%</td><td>${Math.abs(d) < 0.005 ? 'Even' : (d > 0 ? 'R' : 'L') + ' +' + Math.abs(d * 100).toFixed(1) + '%'}</td><td>${f == null ? '–' : (f < 0 ? '↓ ' : '↑ ') + Math.abs(f * 100).toFixed(0) + '%' + (p.fade.dps != null ? '' : ' int.')}</td></tr>`;
-    }).join('')}</tbody></table></div><p class="note" style="margin-top:8px">Rhythm = how much the stroke cycle varied (lower is smoother). L/R timing = which side's stroke takes longer. Fade = change in distance per stroke from the first to the last third of the effort${A.hasGps ? '' : ' (pull intensity without GPS)'}.</p>` : `<p class="note">No distinct efforts found, so this looks like a steady session. All analysis below uses the whole session.</p>`}</div>
+      return `<tr><td>${p.idx}</td><td>${groupCell(s, A, p)}</td><td>${elapsedFmt((p.t0 - A.t0) / 60000)}</td><td>${fmtDur(p.time)}</td>${A.hasGps ? `<td>${p.dist ? Math.round(p.dist) + ' m' : '–'}</td><td>${fmtSplit(p.speed)}</td><td>${p.dps ? p.dps.toFixed(2) : '–'}</td>` : ''}<td>${Math.round(p.rate)}</td><td>±${p.cv != null ? (p.cv * 100).toFixed(1) : '–'}%</td><td>${Math.abs(d) < 0.005 ? 'Even' : (d > 0 ? 'R' : 'L') + ' +' + Math.abs(d * 100).toFixed(1) + '%'}</td><td>${f == null ? '–' : (f < 0 ? '↓ ' : '↑ ') + Math.abs(f * 100).toFixed(0) + '%' + (p.fade.dps != null ? '' : ' int.')}</td></tr>`;
+    }).join('')}</tbody></table></div><p class="note" style="margin-top:8px">Rhythm = how much the stroke cycle varied (lower is smoother). L/R timing = which side's stroke takes longer. Fade = change in distance per stroke from the first to the last third of the effort${A.hasGps ? '' : ' (pull intensity without GPS)'}. Group = tap to say if you led, sat on a wash or paddled solo; wash efforts are left out of your speed model, the current estimate and PBs.</p>` : `<p class="note">No distinct efforts found, so this looks like a steady session. All analysis below uses the whole session.</p>`}</div>
   <div class="grid2">
     <div class="card"><h3>Left vs right ${HELP_BTN('lr')}</h3><p class="note">${A.pieces.length ? 'During efforts.' : 'Whole session.'} A dot in the green zone means the two sides are well matched.</p>
       <div class="lr">
@@ -1374,6 +1682,16 @@ function renderSession() {
   $('#sNotes').onchange = async e => { s.notes = e.target.value; await saveSession(s); toast('Notes saved'); };
   $$('.rpe button', v).forEach(b => b.onclick = async () => { s.rpe = +b.dataset.r; await saveSession(s); $$('.rpe button', v).forEach(x => x.classList.toggle('on', x === b)); });
   $('#delBtn').onclick = async () => { if (await confirmBox('Delete this session?', 'This removes it from this device. It can’t be undone.', 'Delete', true)) { await deleteSession(s.id); show('sessions'); } };
+  bindRiver(s, A);
+  $$('.pgRaced').forEach(cb => cb.onchange = () => { const pg = A.portages.find(x => x.idx === +cb.dataset.pg); if (!pg) return; setMeta(s.id, m => { m.raced = m.raced || {}; if (cb.checked) m.raced[tagKey(pg.t0)] = true; else delete m.raced[tagKey(pg.t0)]; }); const y = scrollY; renderSession(); scrollTo(0, y); });
+  const bs = $('#boatSel'); if (bs) bs.onchange = () => { setMeta(s.id, m => { if (bs.value === 'K1') delete m.boat; else m.boat = bs.value; }); toast(bs.value === 'K1' ? 'Marked as K1' : `Marked as ${bs.value}: kept out of your K1 speed model`); };
+  $$('.tagbtn').forEach(b => b.onclick = () => {
+    const p = A.pieces.find(x => x.idx === +b.dataset.tag); if (!p) return;
+    const order = [null, 'lead', 'wash', 'solo'], cur = effortTag(s.id, p);
+    const next = order[(order.indexOf(cur) + 1) % order.length];
+    setEffortTag(s.id, p, next); const y = scrollY; renderSession(); scrollTo(0, y);
+    toast(next ? `Effort ${p.idx}: ${TAG_LABEL[next]}` : `Effort ${p.idx}: tag removed`);
+  });
   renderUsual($('#usualBox'), s, A);
   $('#csvBtn').onclick = () => exportCsv(s, A);
   if ($('#tcxBtn')) $('#tcxBtn').onclick = () => downloadForStrava(s, A);
@@ -1562,7 +1880,7 @@ function mlTrain() {
   } else M.notes.push('rate');
   // ---------- speed model ----------
   const rs = [], ys = [], bw = [], rateSeen = [];
-  an.forEach(({ A, w }) => { if (!A.hasGps) return; M.gpsSessions++; for (const b of A.bins) if (b.speed > 0.5 && b.speed < 7 && b.rate >= ML.RATE_MIN && b.rate <= ML.RATE_SANE && b.dps > 0.8 && b.dps < 4.5) { rs.push(b.rate); ys.push(b.speed); bw.push(w); } });
+  an.forEach(({ s, A, w }) => { if (!A.hasGps || boatOf(s) !== 'K1') return; M.gpsSessions++; for (const b0 of A.bins) { if (b0.wash) continue; const b = b0.speedC != null ? { ...b0, speed: b0.speedC } : b0; if (b.speed > 0.5 && b.speed < 7 && b.rate >= ML.RATE_MIN && b.rate <= ML.RATE_SANE && b.dps > 0.8 && b.dps < 4.5) { rs.push(b.rate); ys.push(b.speed); bw.push(w); } } });
   if (M.gpsSessions >= ML.MIN_GPS_SESSIONS && rs.length >= ML.MIN_GPS_BINS) {
     const reg = mlBayesReg(rs, ys, bw);
     if (reg) {
@@ -1673,7 +1991,7 @@ function renderCoach(el) {
       <li><b>On your device only.</b> Nothing is sent anywhere to train it.</li>
       <li><b>Your OK first.</b> It never changes your settings itself, every change can be undone, and each one moves at most ${ML.MAX_STEP} spm.</li>
       <li><b>Enough data.</b> No suggestions until ${ML.MIN_SESSIONS}+ real sessions and ${ML.MIN_MINUTES}+ minutes, and not when it isn't confident.</li>
-      <li><b>Clean data.</b> Ignores demo and simulated sessions, sessions you exclude, and impossible readings (rates outside ${ML.RATE_MIN}–${ML.RATE_SANE} spm, GPS speed over 7 m/s).</li>
+      <li><b>Clean data.</b> Speed predictions only use K1 sessions (crew boats are faster at the same rate). Ignores demo and simulated sessions, sessions you exclude, and impossible readings (rates outside ${ML.RATE_MIN}–${ML.RATE_SANE} spm, GPS speed over 7 m/s).</li>
       <li><b>Explains itself</b> and shows its uncertainty. It describes how you paddle; it isn't medical or training-load advice.</li>
       <li>Method: a Gaussian mixture model finds your paddling modes, Bayesian regression links rate to speed, and recency weighting (half-life ${ML.HALF_LIFE_DAYS} days) lets it follow you as you change.</li>
     </ul><div class="row" style="margin-top:10px"><button class="ghost" id="mlReset">Reset what it learned</button></div></details>
@@ -1754,6 +2072,19 @@ function renderProgress() {
 
 /* ---------- Sensor ---------- */
 // live GPS status (firmware 3+): state 0 searching, 1 fix, 2 no data from the GPS
+// LiPo voltage -> charge: the curve is flat in the middle, so a straight line misreads it
+function lipoPct(mv) {
+  const T = [[3300, 0], [3500, 3], [3600, 8], [3650, 15], [3700, 25], [3750, 35], [3800, 45], [3900, 62], [4000, 78], [4100, 90], [4200, 100]];
+  if (mv <= T[0][0]) return 0; if (mv >= T[T.length - 1][0]) return 100;
+  for (let i = 1; i < T.length; i++) if (mv <= T[i][0]) { const [a, pa] = T[i - 1], [b, pb] = T[i]; return Math.round(pa + (pb - pa) * (mv - a) / (b - a)); }
+  return 100;
+}
+function sensorV3Tiles(st) {
+  if (st.flags == null) return st.fw != null && st.fw < 4 ? `<div class="tile" style="grid-column:1/-1"><div class="k">Firmware</div><div class="note">This sensor runs older firmware (v${st.fw}). Upload CatchSensor_v3 for mount-any-way, GPS sleep and memory-full protection.</div></div>` : '';
+  const full = st.flags & 1, mounted = st.flags & 2, waiting = st.flags & 4;
+  return `<div class="tile"><div class="k">Mount</div><div class="v" style="font-size:20px">${mounted ? '✓ Learned' : 'Learning'}</div><div class="note">${mounted ? 'Knows which way the shaft runs.' : 'Paddle for ~5 s and it works it out.'} <button class="linkbtn" id="btnRelearn">Relearn</button></div></div>
+    <div class="tile"><div class="k">Logging</div><div class="v" style="font-size:20px">${full ? '<span class="danger-text">Memory full</span>' : waiting ? 'Waiting' : '● Recording'}</div><div class="note">${full ? 'Sync, then clear sensor memory.' : waiting ? 'Starts saving after 4 strokes.' : 'Saving strokes and GPS.'}</div></div>`;
+}
 function gpsTile(g) {
   if (!g) return '';
   const quality = g.snr >= 35 ? 'good' : g.snr >= 25 ? 'OK' : g.snr > 0 ? 'weak' : 'none';
@@ -1775,11 +2106,12 @@ function renderSensor() {
   $('#whyConnect').hidden = BLE.connected; $('#whySync').hidden = !BLE.connected;
   $('#sDanger').hidden = !BLE.connected; $('#sTiles').hidden = !BLE.connected || !BLE.status;
   if (BLE.connected && BLE.status) {
-    const st = BLE.status; const pctB = clamp(Math.round((st.mv - 3300) / 900 * 100), 0, 100);
+    const st = BLE.status; const pctB = lipoPct(st.mv);
     $('#sState').textContent = BLE.dev?.name || 'CatchSensor'; $('#sDetail').textContent = st.flashOk ? 'Connected. Clock synced.' : 'Connected, but the sensor reports a memory problem.';
     const strokesStored = Math.max(0, st.records); const cap = 131071;
-    $('#sTiles').innerHTML = `<div class="tile"><div class="k">Battery</div><div class="v">${pctB}<span class="u">%</span></div></div><div class="tile"><div class="k">Memory used</div><div class="v">${(strokesStored / cap * 100).toFixed(1)}<span class="u">%</span></div></div>${gpsTile(st.gps)}
+    $('#sTiles').innerHTML = `<div class="tile"><div class="k">Battery</div><div class="v">${pctB}<span class="u">%</span></div></div><div class="tile"><div class="k">Memory used</div><div class="v">${st.memPct != null ? st.memPct : (strokesStored / cap * 100).toFixed(1)}<span class="u">%</span></div></div>${sensorV3Tiles(st)}${gpsTile(st.gps)}
       <details class="tech" style="grid-column:1/-1"><summary class="note">Technical details</summary><p class="note num" style="margin-top:6px">Battery ${(st.mv / 1000).toFixed(2)} V · ${strokesStored.toLocaleString('en-GB')} records stored · on for ${fmtDur(st.millis + (Date.now() - BLE.statusAt))}${st.fw != null ? ' · firmware v' + st.fw : ''}</p></details>`;
+    const rl = $('#btnRelearn'); if (rl) rl.onclick = async () => { try { await BLE.op(() => BLE.ch.ctrl.writeValue(new Uint8Array(['M'.charCodeAt(0)]))); toast('Forgot the mount: paddle ~5 s and it relearns'); } catch (e) { toast(errFix(e, 'Relearn')); } };
   } else if (!BLE.connected) { $('#sState').textContent = 'Not connected'; $('#sDetail').textContent = 'Give the paddle a shake to wake the sensor (two green blinks), then press Connect.'; }
 }
 $('#btnConnect').onclick = async () => {
@@ -1817,7 +2149,7 @@ $('#btnErase').onclick = async () => {
 /* ---------- Settings ---------- */
 function renderSettings() {
   renderAccount(); renderStrava();
-  $('#setName').value = settings.name; $('#setSwap').checked = settings.swap; $('#setUnits').value = settings.units; $('#setGap').value = settings.gapMin; $('#setBase').value = settings.base ?? '';
+  $('#setName').value = settings.name; $('#setSwap').checked = settings.swap; $('#setUnits').value = settings.units; $('#setGap').value = settings.gapMin; $('#setOsm').checked = Flow.st.optIn; $('#setBase').value = settings.base ?? '';
   $('#setTlo').value = settings.target[0]; $('#setThi').value = settings.target[1];
   $('#setZones').innerHTML = settings.zones.map((z, i) => `<input type="number" data-i="${i}" value="${z}" aria-label="Zone boundary ${i + 1}">`).join('');
   $$('#setZones input').forEach(inp => inp.onchange = () => { const z = $$('#setZones input').map(x => +x.value); if (z.every((v, i) => !i || v > z[i - 1])) { settings.zones = z; saveSettings(); toast('Zones updated'); } else { toast('Each zone number must be bigger than the one to its left, e.g. 60, 80, 95, 110', 4500); renderSettings(); } });
@@ -1825,6 +2157,8 @@ function renderSettings() {
 $('#setName').onchange = e => { settings.name = e.target.value; saveSettings(); };
 $('#setSwap').onchange = e => { settings.swap = e.target.checked; saveSettings(); toast('Left and right swapped'); };
 $('#setUnits').onchange = e => { settings.units = e.target.value; saveSettings(); };
+$('#setOsm').onchange = e => { Flow.st.optIn = e.target.checked; flowSave(); };
+$('#flowForget').onclick = async () => { if (await confirmBox('Forget saved river directions?', 'Removes every river direction Catch has remembered, from OpenStreetMap or set by you. Your sessions are not affected.', 'Forget', true)) { Flow.st.sessions = {}; Flow.st.areas = {}; flowSave(); toast('River directions forgotten'); } };
 $('#setGap').onchange = e => { settings.gapMin = clamp(+e.target.value || 5, 1, 120); saveSettings(); };
 $('#setBase').onchange = e => { const v = e.target.value.trim(); if (v === '') settings.base = null; else if (Number.isFinite(+v) && +v >= 30 && +v <= 180) settings.base = Math.round(+v); else { toast('Base pace must be between 30 and 180 spm, or blank for auto', 4500); e.target.value = settings.base ?? ''; return; } saveSettings(); };
 $('#setTlo').onchange = $('#setThi').onchange = () => { const lo = +$('#setTlo').value, hi = +$('#setThi').value; if (lo < hi) { settings.target = [lo, hi]; saveSettings(); } else toast('The first target number must be lower than the second, e.g. 100 to 110', 4500); };
@@ -1856,10 +2190,12 @@ const HELP = {
   base: ['Base pace', 'Your normal steady stroke rate. Efforts are found where your rate rises clearly above it. Leave it blank and Catch works it out per session; the paddling model on the Progress tab can suggest a value learned from all your sessions.'],
   coach: ['Your paddling model', 'Catch learns how you paddle from your own sessions, on this device: your normal steady rate (base pace), your hard pace, how fast you go at each rate, and your usual left/right balance. When your settings no longer match how you paddle, it suggests an update. Nothing changes until you tap Apply, and you can undo it.'],
   usual: ['Compared with your usual', 'Checks this session\'s technique numbers against your other sessions and only mentions what\'s clearly out of your normal range (more than about 2 spreads away). Normal for one paddler can be unusual for another, so this beats fixed rules.'],
+  group: ['Group paddling', 'Sitting on someone\'s wash (their wake) lets you go faster for the same work, and leading is harder. Tap the button on each effort to say if you Led, were On a wash, or went Solo. Wash efforts still show in your session but are left out of your speed predictions, the river current estimate and your PBs, so they don\'t make you look faster than you are. If an effort was clearly faster or slower than your usual for that stroke rate, Catch hints at it. It can\'t see other boats, so it only suggests: you decide.'],
+  portage: ['Portages', 'When your strokes stop for 25 s or more but GPS shows you still moving at walking or running pace, Catch counts it as a portage (getting out and carrying the boat). Tick Raced for race portages: they count in best efforts. Training portages are left out so they don\'t make your best efforts look faster. Splits, rate and distance per stroke always use only the paddling.'],
   efforts: ['Efforts', 'Catch finds your hard pieces automatically: anywhere your rate rises clearly above your normal pace for at least 30 seconds. Rhythm is how much your stroke timing varied (lower is smoother). Fade compares distance per stroke in the last third of an effort with the first third.'],
   lr: ['Left vs right', 'Compares your two sides. Stroke time is catch to catch. Blade in water is the share of each stroke the blade spends down. Pull intensity comes from how hard the paddle accelerates, so it shows effort, not exact force. The green zone means within a few percent, which is well balanced. For reference, elite sprinters keep the blade in the water for up to about 63% of each stroke over 200 m, and getting faster rates by trimming the end of the pull (a quicker exit) works better than shortening the whole stroke (Klitgaard 2021, summarising McDonnell and Gomes). Catch measures blade time from paddle motion, so treat your % as a trend to compare with yourself rather than an exact match.'],
   efficiency: ['Efficiency curve', 'Each dot is 12 strokes: how fast you were rating and how far each stroke carried the boat. Everyone loses some distance per stroke as rate goes up. A flatter line means you keep your length better at high rates, which is the sign of good technique and power.'],
-  bests: ['Best efforts', 'Your fastest time over 200 m, 500 m and 1000 m within a session, worked out from GPS speed. PB marks your best of all time. GPS has some error, so treat short distances as a guide.'],
+  bests: ['Best efforts', 'Your fastest time over 200 m, 500 m and 1000 m within a session, worked out from GPS speed. PB marks your best of all time. On a river, a best effort on a leg with the current is helped by it (the Boat speed card says by how much). GPS has some error, so treat short distances as a guide.'],
   gps: ['GPS status', 'Live from the sensor\'s own GPS. "Heard" is how many satellites it can pick up at all; it needs about 4 good ones for a fix. Signal strength: under 25 dB is weak (trees, buildings, antenna facing down), 25 to 35 is OK, over 35 is good. The very first fix can take 5 to 15 minutes; after that it\'s usually under a minute. Wait for "✓ Fix" (or the sensor\'s single blue blink) before you set off.'],
   map: ['Route', 'Your full GPS track coloured by stroke rate zone. Green dot = start, black dot = finish. Only you can see it. If you upload to Strava, set up a privacy zone there so other people can\'t see where you launch.'],
 };
@@ -2134,6 +2470,8 @@ function stravaSummary(s, A) {
   if (zt > 0) { L.push('', 'Time in rate zones:'); L.push(A.zones.map((t, i) => t ? `${ZONE_NAMES[i]} ${Math.round(t / zt * 100)}%` : null).filter(Boolean).join(' · ')); }
   const bd = PB_DISTS.filter(D => A.bests && A.bests[D]);
   if (bd.length) { L.push('', 'Best efforts:'); L.push(bd.map(D => `${D} m ${fmtTime(A.bests[D].time)}`).join(' · ')); }
+  if (A.portages && A.portages.length) { L.push('', `Portages (${A.portages.length}):`); A.portages.forEach(p => add('• #', p.idx, ' ', fmtDur(p.time), ` · ${Math.round(p.dist)} m`, portageRaced(s.id, p) ? ' · raced' : '')); }
+  if (boatOf(s) !== 'K1') L.push('', `Boat: ${boatOf(s)}`);
   if (s.rpe) { L.push('', `RPE ${s.rpe}/10`); }
   if (s.notes) { L.push('', s.notes.trim()); }
   return L.join('\n');

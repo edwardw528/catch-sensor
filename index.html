@@ -324,6 +324,7 @@ nav#nav button,button.primary,button.ghost,button.danger,.btn,.chip,.sess .nm,.m
 .metric .v,.tile .v,.sess .st,table{font-family:var(--f-body);font-variant-numeric:tabular-nums}
 
 /* build section */
+.about summary{list-style:none;cursor:pointer}.about summary::-webkit-details-marker{display:none}.about summary::after{content:' +';color:var(--text2);font-weight:700}.about[open] summary::after{content:' −'}
 .build details{border-top:1px solid var(--line);padding:12px 0 4px}
 .build details:first-of-type{margin-top:14px}
 .build summary{list-style:none;display:flex;justify-content:space-between;align-items:center;font-family:var(--f-head);font-weight:800;font-size:15.5px;padding:2px 0 8px}
@@ -339,13 +340,82 @@ nav#nav button,button.primary,button.ghost,button.danger,.btn,.chip,.sess .nm,.m
 .wire>div:nth-child(odd){border-right:1px solid var(--grid)}
 .wire .wh{border-top:0;background:var(--bg);font-weight:700;color:var(--text2);font-size:12.5px}
 .wire i{width:10px;height:10px;border-radius:50%;flex:none}
+
+/* ===== Unslop pass: one accent, solid colours, fewer boxes ===== */
+:root{
+  --brand:#0f766e; --brand-soft:#e6f4f2; --brand2:var(--brand); --teal-soft:var(--brand-soft);
+  --grad:var(--brand); --rate:#0f766e; --btn:var(--brand);
+  --bg:#f6f7f8; --card:#ffffff;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --brand:#2dd4bf; --brand-soft:#0f2b29; --rate:#2dd4bf; --bg:#0e1012; --card:#16191c; --btn:var(--brand); }
+}
+/* header: plain bar, accent only on the logo mark */
+header.top{background:var(--card);color:var(--text);box-shadow:none;border-bottom:1px solid var(--line)}
+header.top .brand{color:var(--text);font-style:normal}
+header.top .pill{color:var(--text2)!important;background:var(--bg)}
+header.top .pill::before{background:var(--text2);opacity:.5}
+body.ble-on header.top .pill::before{background:var(--good);opacity:1;box-shadow:none}
+nav#nav button{color:var(--text2)}
+nav#nav button:not(.on):hover{background:var(--bg);color:var(--text)}
+nav#nav button.on{background:var(--brand);color:#fff}
+@media (prefers-color-scheme: dark){nav#nav button.on{color:#06201d}}
+/* solid text, one weight story */
+h1{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--text);font-weight:900}
+.card h3{font-weight:800}
+/* fewer containers: flat cards, no shadows, no tinted tiles */
+.card{box-shadow:none}
+.sess{box-shadow:none}
+.sess.sel{box-shadow:inset 3px 0 0 var(--brand)}
+.metric,.metric.hero:first-child,.metric.hero:nth-child(2){background:var(--card);box-shadow:none;border:1px solid var(--line)}
+.metric .v,.metric.hero:first-child .v,.metric.hero:nth-child(2) .v{color:var(--text)}
+.metric.hero:first-child .v{color:var(--brand)}
+.tile{background:none;padding:6px 0}
+.tile .v,.tile:nth-child(4n+1) .v,.tile:nth-child(4n+2) .v,.tile:nth-child(4n+3) .v,.tile:nth-child(4n+4) .v{color:var(--text)}
+.empty{background:var(--card)}
+.mapbox{box-shadow:none}
+/* buttons: one solid accent, no glow */
+button.primary{background:var(--brand);box-shadow:none}
+button.ghost,.btn.ghost{background:transparent;border-color:var(--line);color:var(--text)}
+button.ghost:hover,.btn.ghost:hover{border-color:var(--text2)}
+.help{background:transparent;border-color:var(--line);color:var(--text2)}
+.help:hover,.help[aria-expanded=true]{border-color:var(--brand);color:var(--brand)}
+.chip{background:var(--bg);color:var(--text2)}
+.steps li::before{background:var(--text);color:var(--bg)}
+.sess .st b{color:var(--text)}
+.parts2 em{background:var(--bg);color:var(--text2)}
+.build summary::after{border-color:var(--text2)}
+
+a{color:var(--brand)}
+/* matched data palette: blue (left) + amber (right) sit evenly with the teal accent */
+:root{--L:#2f6fd0; --R:#c98000; --speed:#c2417a}
+@media (prefers-color-scheme: dark){
+  :root{--L:#7aa7ff; --R:#f0b443; --speed:#f07aa8}
+  /* bright teal needs dark text, white on it is hard to read */
+  button.primary,.btn.primary,nav#nav button.on,.steps li::before{color:#052e2b}
+  button.primary:disabled{color:#052e2b}
+}
+/* paddling model */
+.coach-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ml-tog{display:inline-flex;gap:8px;align-items:center;font-size:13.5px;font-weight:600;color:var(--text2)}
+.ml-tog input{accent-color:var(--brand)}
+.conf{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--bg);color:var(--text2);margin-left:4px}
+.conf-high{color:var(--good)}.conf-low{color:#b7791f}
+.coach-grid{display:flex;gap:28px;margin:10px 0 4px}
+.coach-grid .k{font-size:12.5px;color:var(--text2);font-weight:600}
+.coach-grid .v{font-size:28px;font-weight:800}
+.coach-grid .u{font-size:13px;font-weight:600;color:var(--text2)}
+.suggest{margin-top:14px;padding:12px 14px;border:1px solid var(--brand);border-radius:12px;background:var(--brand-soft)}
+.suggest table{margin:6px 0}
+.linkbtn{background:none;border:0;padding:0;color:var(--brand);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
+.coach table td,.coach table th{padding:5px 10px 5px 0;text-align:left}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="brand">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="14.5" width="26" height="3" rx="1.5" transform="rotate(-28 16 16)" fill="currentColor"/><ellipse cx="5.5" cy="22.5" rx="3.2" ry="6" transform="rotate(-28 5.5 22.5)" fill="var(--L)"/><ellipse cx="26.5" cy="9.5" rx="3.2" ry="6" transform="rotate(-28 26.5 9.5)" fill="var(--R)"/></svg>
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="14.5" width="26" height="3" rx="1.5" transform="rotate(-28 16 16)" fill="currentColor"/><ellipse cx="5.5" cy="22.5" rx="3.2" ry="6" transform="rotate(-28 5.5 22.5)" fill="var(--brand)"/><ellipse cx="26.5" cy="9.5" rx="3.2" ry="6" transform="rotate(-28 26.5 9.5)" fill="var(--brand)"/></svg>
     Catch
   </div>
   <nav id="nav">
@@ -363,8 +433,8 @@ nav#nav button,button.primary,button.ghost,button.danger,.btn,.chip,.sess .nm,.m
 <section id="view-live" hidden>
   <div class="live-head">
     <div>
-      <h1 id="liveTitle">Ready to paddle</h1>
-      <p class="sub" id="liveSub">Connect your sensor, or try the simulator to see how it works.</p>
+      <h1 id="liveTitle">Live session</h1>
+      <p class="sub" id="liveSub">Phone in the boat: shows stroke rate from the sensor and speed from your phone's GPS as you paddle.</p>
     </div>
     <div class="row">
       <button class="primary big" id="btnStart">Start session</button>
@@ -497,13 +567,13 @@ nav#nav button,button.primary,button.ghost,button.danger,.btn,.chip,.sess .nm,.m
       <div class="field"><div class="lab"><label for="setUnits">Speed units</label><button type="button" class="help" data-help="units" aria-label="About speed units" aria-expanded="false">?</button></div><select id="setUnits" class="inp"><option value="kmh">km/h</option><option value="mps">m/s</option></select></div>
       <div class="field"><div class="lab"><label>Target rate (live)</label><button type="button" class="help" data-help="target" aria-label="About the target rate" aria-expanded="false">?</button></div><div class="zin"><input type="number" class="inp" id="setTlo" aria-label="Target from"> <span class="note">to</span> <input type="number" class="inp" id="setThi" aria-label="Target to"> <span class="note">spm</span></div></div>
       <div class="field"><div class="lab"><label for="setGap">Split sessions after</label><button type="button" class="help" data-help="gap" aria-label="About splitting sessions" aria-expanded="false">?</button></div><div class="zin"><input type="number" class="inp" id="setGap" min="1" max="120"> <span class="note">minutes stopped</span></div></div>
+      <div class="field"><div class="lab"><label for="setBase">Base pace</label><button type="button" class="help" data-help="base" aria-label="About base pace" aria-expanded="false">?</button></div><div class="zin"><input type="number" class="inp" id="setBase" min="30" max="180" placeholder="Auto"> <span class="note">spm, blank = auto</span></div></div>
       <div class="field" style="grid-column:1/-1"><div class="lab"><label>Rate zones (spm)</label><button type="button" class="help" data-help="zones" aria-label="About rate zones" aria-expanded="false">?</button></div><div class="zin" id="setZones"></div><p class="note">Recovery | Endurance | Tempo | Threshold | Race</p></div>
       <div class="field" style="grid-column:1/-1"><label style="display:flex;gap:8px;align-items:center;font-weight:600;font-size:13.5px"><input type="checkbox" id="setSwap"> Swap left and right</label><p class="note">Tick this if Catch calls your left strokes right ones. <button type="button" class="help" data-help="swap" aria-label="About swapping left and right" aria-expanded="false">?</button></p></div>
     </div>
   </div>
   <div class="card">
-    <h3>About and privacy</h3>
-    <p class="note" style="max-width:64ch;margin-top:4px">Without an account, everything stays in this browser on this device. If you sign in, your sessions are also saved to a database in London (Supabase), locked so only your account can read them. GPS is only used while a live session is recording. Route maps show your full route, start and finish included, and only you can see them. Uploading to Strava sends the full session, route included, to Strava, where Strava's own privacy settings apply: set up a privacy zone there to hide where you launch. There are no ads, cookies or analytics. Deleting your account removes all your sessions from the database.</p>
+    <details class="about"><summary><h3 style="display:inline">About and privacy</h3></summary><p class="note" style="max-width:64ch;margin-top:4px">Without an account, everything stays in this browser on this device. If you sign in, your sessions are also saved to a database in London (Supabase), locked so only your account can read them. GPS is only used while a live session is recording. Route maps show your full route, start and finish included, and only you can see them. Uploading to Strava sends the full session, route included, to Strava, where Strava's own privacy settings apply: set up a privacy zone there to hide where you launch. There are no ads, cookies or analytics. Deleting your account removes all your sessions from the database.</p></details>
   </div>
   <div class="card">
     <div class="lab"><h3>Your data</h3><button type="button" class="help" data-help="data" aria-label="About your data" aria-expanded="false">?</button></div>
@@ -564,7 +634,7 @@ function fmtDate(ms, withTime = true) { const d = new Date(ms); const o = { week
 const pct = (x, d = 1) => (x > 0 ? '+' : '') + (x * 100).toFixed(d) + '%';
 
 /* ---------- settings ---------- */
-const DEFAULTS = { name: '', swap: false, zones: [60, 80, 95, 110], target: [100, 110], units: 'kmh', gapMin: 5 };
+const DEFAULTS = { name: '', swap: false, zones: [60, 80, 95, 110], target: [100, 110], units: 'kmh', gapMin: 5, base: null };
 const ZONE_NAMES = ['Recovery', 'Endurance', 'Tempo', 'Threshold', 'Race'];
 let settings = { ...DEFAULTS };
 let settingsVer = 0;
@@ -580,6 +650,7 @@ function cleanSettings(x) {
   o.swap = !!x.swap;
   o.units = x.units === 'mps' ? 'mps' : 'kmh';
   o.gapMin = clamp(num(x.gapMin, 5), 1, 120);
+  o.base = x.base != null && Number.isFinite(+x.base) ? clamp(Math.round(+x.base), 30, 180) : null;
   if (Array.isArray(x.zones) && x.zones.length === 4 && x.zones.every(v => Number.isFinite(+v))) { const z = x.zones.map(v => clamp(Math.round(num(v)), 1, 250)); if (z.every((v, i) => !i || v > z[i - 1])) o.zones = z; }
   if (Array.isArray(x.target) && x.target.length === 2 && x.target.every(v => Number.isFinite(+v))) { const t = x.target.map(v => clamp(Math.round(num(v)), 1, 250)); if (t[0] < t[1]) o.target = t; }
   return o;
@@ -700,7 +771,8 @@ function analyze(s) {
   for (const x of st) { x.spd = speedAt(G, x.t + x.dur / 2); if (x.spd != null) { covered++; x.dps = x.spd * x.dur / 1000; } }
   const hasGps = covered > n * 0.5;
   // efforts (pieces) detection
-  const base = quantile(st.map(x => x.r20), 0.35);
+  // base pace: yours (from Settings / the coach) if set, otherwise worked out from this session
+  const base = settings.base != null ? settings.base : quantile(st.map(x => x.r20), 0.35);
   const thr = base + Math.max(10, base * 0.12);
   let raw = []; let cur = null;
   for (let i = 0; i < n; i++) {
@@ -1068,15 +1140,16 @@ function recordsToSessions(recs) {
     if (r.type === REC.GPS) { gpsRecs.push(r); continue; }
     if (r.type !== REC.STROKE) continue;
     if (!cur || r.bootId !== prev.bootId || r.tMs - prev.tMs > gap || r.tMs < prev.tMs) { cur = { known: off[r.bootId] != null, boot: r.bootId, ms0: r.tMs, ms1: r.tMs, strokes: [] }; groups.push(cur); }
-    prev = r; cur.ms1 = r.tMs + r.dur;
+    prev = r;
     const key = r.bootId * 4294967296 + r.tMs; if (keys.has(key)) continue;
+    if (cur.nMs0 == null) cur.nMs0 = r.tMs; cur.ms1 = r.tMs + r.dur;
     cur.strokes.push([toTime(r, cur.known), r.side, r.dur, r.water, r.gyro, r.tilt, r.inten, key]);
   }
   return groups.filter(g => g.strokes.length >= 30).map(g => {
     const st = g.strokes, start = st[0][0], end = st[st.length - 1][0] + st[st.length - 1][2];
     const h = new Date(start).getHours();
     // sensor GPS points from the same power-up, from 1 min before the first stroke to 1 min after the last
-    const gps = gpsRecs.filter(r => r.bootId === g.boot && r.tMs >= g.ms0 - 60000 && r.tMs <= g.ms1 + 60000)
+    const gps = gpsRecs.filter(r => r.bootId === g.boot && r.tMs >= g.nMs0 - 60000 && r.tMs <= g.ms1 + 60000)
       .map(r => [toTime(r, g.known), r.spd, r.lat, r.lon]);
     return { id: uid(), name: `${h < 12 ? 'Morning' : h < 17 ? 'Afternoon' : 'Evening'} paddle`, start, end, source: 'sensor', timeKnown: g.known, notes: '', rpe: null, strokes: st, gps };
   });
@@ -1141,7 +1214,7 @@ async function stopLive() {
   if (Live.watch != null) navigator.geolocation.clearWatch(Live.watch); Live.watch = null;
   try { await Live.wake?.release(); } catch (e) { } Live.wake = null;
   $('#btnStart').hidden = false; $('#btnStop').hidden = true; $('#liveOpts').style.opacity = 1;
-  $('#liveTitle').textContent = 'Ready to paddle'; $('#liveSub').textContent = 'Connect your sensor, or try the simulator to see how it works.';
+  $('#liveTitle').textContent = 'Live session'; $('#liveSub').textContent = 'Phone in the boat: shows stroke rate from the sensor and speed from your phone\u2019s GPS as you paddle.';
   if (Live.strokes.length < 20) { toast('Session too short to save (under 20 strokes)'); return; }
   const st = Live.strokes; const h = new Date(Live.start).getHours();
   const s = { id: uid(), name: Live.src === 'sim' ? 'Simulated paddle' : `${h < 12 ? 'Morning' : h < 17 ? 'Afternoon' : 'Evening'} paddle`, start: st[0][0], end: st[st.length - 1][0] + st[st.length - 1][2], source: Live.src === 'sim' ? 'demo' : 'live', timeKnown: true, notes: '', rpe: null, strokes: st, gps: Live.gps };
@@ -1231,7 +1304,7 @@ function renderSession() {
   const Wk = A.work;
   v.innerHTML = `
   <div class="row between"><button class="ghost" id="back">← Sessions</button>
-    <div class="row"><label class="btn ghost">Add GPS (.gpx)<input type="file" id="gpxIn" accept=".gpx,application/gpx+xml,application/xml" hidden></label><button class="ghost" id="cmpBtn">Compare</button>${STRAVA_AUTO && Cloud.user && s.source !== 'demo' ? (s.stravaId ? `<a class="btn ghost" href="https://www.strava.com/activities/${Number(s.stravaId)}" target="_blank" rel="noopener">On Strava ↗</a>` : `<button class="ghost" id="stravaBtn">Upload to Strava</button>`) : ''}<button class="primary" id="tcxBtn" style="background:#fc4c02;border-color:#fc4c02;box-shadow:none"${s.timeKnown ? '' : ' disabled aria-describedby="whyTcx"'}>Download for Strava</button>${s.timeKnown ? '' : '<span class="why" id="whyTcx">No real date for this session, so Strava couldn\'t place it.</span>'}<button class="ghost" id="csvBtn">Export CSV</button><button class="ghost danger-text" id="delBtn">Delete</button></div></div>
+    <div class="row"><label class="btn ghost">Add GPS (.gpx)<input type="file" id="gpxIn" accept=".gpx,application/gpx+xml,application/xml" hidden></label><button class="ghost" id="cmpBtn">Compare</button>${STRAVA_AUTO && Cloud.user && s.source !== 'demo' ? (s.stravaId ? `<a class="btn ghost" href="https://www.strava.com/activities/${Number(s.stravaId)}" target="_blank" rel="noopener">On Strava ↗</a>` : `<button class="ghost" id="stravaBtn">Upload to Strava</button>`) : ''}<button class="primary" id="tcxBtn"${s.timeKnown ? '' : ' disabled aria-describedby="whyTcx"'}>Download for Strava</button>${s.timeKnown ? '' : '<span class="why" id="whyTcx">No real date for this session, so Strava couldn\'t place it.</span>'}<button class="ghost" id="csvBtn">Export CSV</button></div></div>
   <h1 contenteditable="true" spellcheck="false" id="sName" title="Click to rename">${esc(s.name)}</h1>
   <p class="sub">${s.timeKnown ? fmtDate(s.start) : 'Date unknown (sensor lost power before it was synced)'}</p><p class="note">${esc(srcLabel(s))}${s.gpsShift ? '. GPS lined up by start time' : ''}</p>
   <div class="tiles">
@@ -1248,6 +1321,7 @@ function renderSession() {
   <div class="insights">${['focus', 'good', 'info'].filter(k => A.insights.some(i => i.k === k)).map(k => `<div class="ins-group ${k}"><h3>${{ focus: 'Work on', good: 'Going well', info: 'Also noticed' }[k]}</h3>${A.insights.filter(i => i.k === k).map(i => `<div class="ins"><h4>${esc(i.h)}</h4><p>${esc(i.p)}</p></div>`).join('')}</div>`).join('')}</div>
   <div class="card"><h3>Stroke rate ${HELP_BTN('rate')}</h3><p class="note">Strokes per minute (left and right both count), smoothed over 6 strokes. Shaded areas are the efforts Catch detected.</p><div class="chart" id="cRate"></div></div>
   ${A.hasGps ? `<div class="card"><h3>Boat speed</h3><p class="note">${speedUnit()}, GPS, smoothed over 6 s</p><div class="chart" id="cSpeed"></div></div>${(s.gps || []).some(p => isFinite(p[2])) ? `<div class="card"><h3>Route ${HELP_BTN('map')}</h3><p class="note">Coloured by stroke rate. Green dot = start, black dot = finish.</p><div class="mapbox" id="cMap"></div><div class="legend">${ZONE_NAMES.map((z, i) => `<span><i style="background:${MAP_COLORS[i]}"></i>${z}</span>`).join('')}</div></div>` : ''}` : `<div class="card"><h3>No speed data for this session</h3><p class="note">Add a .gpx from your GPS watch or Strava (button above) to get splits, distance per stroke and your efficiency curve. In live mode the phone’s GPS is used automatically.</p></div>`}
+  <div id="usualBox"></div>
   <div class="card"><h3>Efforts ${HELP_BTN('efforts')}</h3>${A.pieces.length ? `<p class="note">Detected where your rate rose clearly above your base pace for 30 s or more.</p><div class="scroll"><table><thead><tr><th>#</th><th>Start</th><th>Time</th>${A.hasGps ? '<th>Dist</th><th>Split</th><th>m/stroke</th>' : ''}<th>Rate</th><th>Rhythm</th><th>L/R timing</th><th>Fade</th></tr></thead><tbody>${A.pieces.map(p => {
       const d = (p.R.dur - p.L.dur) / ((p.L.dur + p.R.dur) / 2);
       const f = p.fade ? (p.fade.dps != null ? p.fade.dps : p.fade.inten) : null;
@@ -1270,7 +1344,8 @@ function renderSession() {
   <div class="card"><h3>How did it feel?</h3><p class="note">Rate of perceived exertion, 1 = very easy, 10 = all-out</p>
     <div class="rpe">${Array.from({ length: 10 }, (_, i) => `<button data-r="${i + 1}" class="${s.rpe === i + 1 ? 'on' : ''}">${i + 1}</button>`).join('')}</div>
     <textarea id="sNotes" placeholder="Notes: conditions, boat, how it went…">${esc(s.notes || '')}</textarea></div>
-  <details class="card"><summary>Stroke-by-stroke data (first 400 strokes)</summary><div class="scroll" style="margin-top:10px"><table><thead><tr><th>#</th><th>Time</th><th>Side</th><th>Stroke ms</th><th>Rate</th><th>In water</th><th>Angle</th><th>Intensity</th>${A.hasGps ? '<th>Speed</th><th>m/stroke</th>' : ''}</tr></thead><tbody>${A.st.slice(0, 400).map((x, i) => `<tr><td>${i + 1}</td><td>${elapsedFmt((x.t - A.t0) / 60000)}</td><td>${x.side ? 'R' : 'L'}</td><td>${x.dur}</td><td>${Math.round(x.rate)}</td><td>${Math.round(x.water / x.dur * 100)}%</td><td>${x.tilt}°</td><td>${x.inten}</td>${A.hasGps ? `<td>${x.spd != null ? fmtSpeed(x.spd) : '–'}</td><td>${x.dps != null ? x.dps.toFixed(2) : '–'}</td>` : ''}</tr>`).join('')}</tbody></table></div></details>`;
+  <details class="card"><summary>Stroke-by-stroke data (first 400 strokes)</summary><div class="scroll" style="margin-top:10px"><table><thead><tr><th>#</th><th>Time</th><th>Side</th><th>Stroke ms</th><th>Rate</th><th>In water</th><th>Angle</th><th>Intensity</th>${A.hasGps ? '<th>Speed</th><th>m/stroke</th>' : ''}</tr></thead><tbody>${A.st.slice(0, 400).map((x, i) => `<tr><td>${i + 1}</td><td>${elapsedFmt((x.t - A.t0) / 60000)}</td><td>${x.side ? 'R' : 'L'}</td><td>${x.dur}</td><td>${Math.round(x.rate)}</td><td>${Math.round(x.water / x.dur * 100)}%</td><td>${x.tilt}°</td><td>${x.inten}</td>${A.hasGps ? `<td>${x.spd != null ? fmtSpeed(x.spd) : '–'}</td><td>${x.dps != null ? x.dps.toFixed(2) : '–'}</td>` : ''}</tr>`).join('')}</tbody></table></div></details>
+  <div class="danger-zone"><h3>Delete session</h3><p class="note">Removes it from this device${Cloud.user ? ' and your account' : ''}. It can't be undone.</p><button class="ghost danger-text" id="delBtn">Delete this session</button></div>`;
 
   // charts
   const xs = A.st.map(x => (x.t - A.t0) / 60000);
@@ -1299,6 +1374,7 @@ function renderSession() {
   $('#sNotes').onchange = async e => { s.notes = e.target.value; await saveSession(s); toast('Notes saved'); };
   $$('.rpe button', v).forEach(b => b.onclick = async () => { s.rpe = +b.dataset.r; await saveSession(s); $$('.rpe button', v).forEach(x => x.classList.toggle('on', x === b)); });
   $('#delBtn').onclick = async () => { if (await confirmBox('Delete this session?', 'This removes it from this device. It can’t be undone.', 'Delete', true)) { await deleteSession(s.id); show('sessions'); } };
+  renderUsual($('#usualBox'), s, A);
   $('#csvBtn').onclick = () => exportCsv(s, A);
   if ($('#tcxBtn')) $('#tcxBtn').onclick = () => downloadForStrava(s, A);
   $('#gpxIn').onchange = async e => { const f = e.target.files[0]; if (f) await attachGpx(s, await f.text()); };
@@ -1330,6 +1406,307 @@ async function attachGpx(s, text) {
 }
 
 /* ---------- Progress ---------- */
+/* =====================================================================
+   PERSONAL MODEL ("Coach"): learns how YOU paddle. Runs on this device only.
+   - Rate model: weighted Gaussian mixture (EM), number of regimes picked by BIC
+       -> your base (steady) pace and suggested rate zones
+   - Speed model: Bayesian polynomial regression of boat speed on stroke rate
+       -> predicted split at any rate, with an uncertainty range
+   - Technique baselines: recency-weighted mean/spread of your left/right balance
+       and fade -> flags a session only when it's unusual FOR YOU
+   Safety: needs enough real data, ignores demo/simulated/excluded sessions and
+   impossible values, never changes settings without your OK, limits each change,
+   keeps an undo history, explains every suggestion, and can be switched off/reset.
+   ===================================================================== */
+const ML = {
+  VERSION: 1,
+  MIN_SESSIONS: 3, MIN_MINUTES: 45, MIN_GPS_SESSIONS: 3, MIN_GPS_BINS: 150,
+  LOOKBACK_DAYS: 120, MAX_SESSIONS: 40, HALF_LIFE_DAYS: 30, PER_SESSION: 800,
+  RATE_MIN: 30, RATE_MAX: 180, RATE_SANE: 200, /* elite 200 m sprinting reaches ~170 spm (Klitgaard 2021) */ MAX_STEP: 8, MIN_CHANGE: 3, MIN_GAP: 5,
+  st: null, cache: null,
+};
+function mlLoad() {
+  let x = null; try { x = JSON.parse(localStorage.getItem('catch-ml') || 'null'); } catch (e) { }
+  const o = { enabled: true, dismissed: '', excluded: [], history: [] };
+  if (x && typeof x === 'object') {
+    o.enabled = x.enabled !== false;
+    o.dismissed = String(x.dismissed || '').slice(0, 200);
+    o.excluded = Array.isArray(x.excluded) ? x.excluded.map(v => String(v).replace(/[^\w.-]/g, '').slice(0, 64)).filter(Boolean).slice(0, 2000) : [];
+    o.history = Array.isArray(x.history) ? x.history.filter(h => h && typeof h === 'object').slice(-10).map(h => ({
+      at: num(h.at, Date.now()), what: String(h.what || '').slice(0, 120),
+      zones: Array.isArray(h.zones) && h.zones.length === 4 && h.zones.every(v => Number.isFinite(+v)) ? h.zones.map(v => clamp(Math.round(+v), ML.RATE_MIN, ML.RATE_MAX)) : null,
+      base: h.base == null ? null : clamp(Math.round(num(h.base, 80)), ML.RATE_MIN, ML.RATE_MAX),
+    })) : [];
+  }
+  ML.st = o;
+}
+function mlSave() { ML.cache = null; try { localStorage.setItem('catch-ml', JSON.stringify(ML.st)); } catch (e) { } }
+mlLoad();
+
+const mlExcluded = s => ML.st.excluded.includes(s.id);
+const mlEligible = s => s.timeKnown && s.source !== 'demo' && !mlExcluded(s) && s.strokes.length >= 300;
+
+// deterministic even subsample (no randomness: same data -> same model)
+function mlPick(arr, n) { if (arr.length <= n) return arr; const out = [], step = arr.length / n; for (let i = 0; i < n; i++) out.push(arr[Math.floor(i * step)]); return out; }
+function wQuantile(xs, ws, q) {
+  const idx = xs.map((x, i) => i).sort((a, b) => xs[a] - xs[b]); const tot = sum(ws); let acc = 0;
+  for (const i of idx) { acc += ws[i]; if (acc >= q * tot) return xs[i]; } return xs[idx[idx.length - 1]];
+}
+// 1-D Gaussian mixture, weighted EM
+function mlGmm(xs, ws, K) {
+  const W = sum(ws), N = xs.length; const mu = [], sd = [], pi = [];
+  let gm = 0; for (let i = 0; i < N; i++) gm += ws[i] * xs[i]; gm /= W;
+  let gv = 0; for (let i = 0; i < N; i++) gv += ws[i] * (xs[i] - gm) ** 2; const gsd = Math.sqrt(gv / W) || 5;
+  for (let k = 0; k < K; k++) { mu.push(wQuantile(xs, ws, (k + 0.5) / K)); sd.push(Math.max(2, gsd / K)); pi.push(1 / K); }
+  const R = new Float64Array(N * K); let ll = -Infinity;
+  for (let it = 0; it < 120; it++) {
+    let nll = 0;
+    for (let i = 0; i < N; i++) {
+      let tot = 0;
+      for (let k = 0; k < K; k++) { const z = (xs[i] - mu[k]) / sd[k]; const p = pi[k] * Math.exp(-0.5 * z * z) / (sd[k] * 2.5066282746); R[i * K + k] = p; tot += p; }
+      tot = tot || 1e-300; for (let k = 0; k < K; k++) R[i * K + k] /= tot; nll += ws[i] * Math.log(tot);
+    }
+    for (let k = 0; k < K; k++) {
+      let nk = 0, m = 0; for (let i = 0; i < N; i++) { const r = R[i * K + k] * ws[i]; nk += r; m += r * xs[i]; }
+      if (nk < 1e-9) { pi[k] = 1e-6; continue; }
+      m /= nk; let v = 0; for (let i = 0; i < N; i++) v += R[i * K + k] * ws[i] * (xs[i] - m) ** 2;
+      mu[k] = m; sd[k] = Math.max(1.5, Math.sqrt(v / nk)); pi[k] = nk / W;
+    }
+    if (Math.abs(nll - ll) < 1e-7 * Math.abs(nll)) { ll = nll; break; } ll = nll;
+  }
+  const o = mu.map((m, k) => ({ mu: m, sd: sd[k], pi: pi[k] })).sort((a, b) => a.mu - b.mu);
+  return { comps: o, ll, bic: -2 * ll + (3 * K - 1) * Math.log(W) };
+}
+// Bayesian linear regression, features [1, x, x^2], evidence-tuned noise
+function mlBayesReg(rates, ys, ws) {
+  const f = r => { const x = (r - 90) / 20; return [1, x, x * x]; };
+  const alpha = 0.01; let beta = 1;
+  const inv3 = m => { const [a, b, c, d, e, g, h, i, j] = m; const A = e * j - g * i, B = -(d * j - g * h), C = d * i - e * h, det = a * A + b * B + c * C; if (Math.abs(det) < 1e-12) return null;
+    return [A / det, -(b * j - c * i) / det, (b * g - c * e) / det, B / det, (a * j - c * h) / det, -(a * g - c * d) / det, C / det, -(a * i - b * h) / det, (a * e - b * d) / det]; };
+  let mN = [0, 0, 0], S = null;
+  for (let it = 0; it < 8; it++) {
+    const P = [alpha, 0, 0, 0, alpha, 0, 0, 0, alpha], v = [0, 0, 0];
+    rates.forEach((r, n) => { const p = f(r), w = ws[n] * beta; for (let i = 0; i < 3; i++) { v[i] += w * p[i] * ys[n]; for (let j = 0; j < 3; j++) P[i * 3 + j] += w * p[i] * p[j]; } });
+    S = inv3(P); if (!S) return null;
+    mN = [0, 1, 2].map(i => S[i * 3] * v[0] + S[i * 3 + 1] * v[1] + S[i * 3 + 2] * v[2]);
+    let se = 0, W = 0; rates.forEach((r, n) => { const p = f(r); const e = ys[n] - (mN[0] * p[0] + mN[1] * p[1] + mN[2] * p[2]); se += ws[n] * e * e; W += ws[n]; });
+    beta = W / Math.max(se, 1e-6);
+  }
+  const predict = r => { const p = f(r); const m = mN[0] * p[0] + mN[1] * p[1] + mN[2] * p[2];
+    let q = 0; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) q += p[i] * S[i * 3 + j] * p[j];
+    return { m, sd: Math.sqrt(1 / beta + q), sdMean: Math.sqrt(q) }; };
+  return { w: mN, predict, noise: Math.sqrt(1 / beta) };
+}
+function wStats(vals, ws) { const W = sum(ws); if (!W) return null; const m = sum(vals.map((v, i) => v * ws[i])) / W; const v = sum(vals.map((x, i) => ws[i] * (x - m) ** 2)) / W; return { m, sd: Math.sqrt(v * vals.length / Math.max(1, vals.length - 1)) }; }
+
+function sessionFeatures(s, A) {
+  const W = A.work; const out = {};
+  if (W && W.L && W.R && isFinite(W.L.dur) && isFinite(W.R.dur)) {
+    out.lrDur = (W.R.dur - W.L.dur) / ((W.L.dur + W.R.dur) / 2) * 100;
+    if (isFinite(W.L.inten) && isFinite(W.R.inten)) out.lrInt = (W.L.inten - W.R.inten) / ((W.L.inten + W.R.inten) / 2) * 100;
+    if (isFinite(W.L.water) && isFinite(W.R.water)) out.lrWater = W.L.water - W.R.water;
+  }
+  if (A.pieces.length) {
+    const rf = A.pieces.map(p => { const seg = A.st.slice(p.a, p.b + 1); if (seg.length < 30) return null; const k = Math.floor(seg.length / 3);
+      const a = mean(seg.slice(0, k).map(x => x.rate)), b = mean(seg.slice(-k).map(x => x.rate)); return (b - a) / a * 100; }).filter(v => v != null && isFinite(v));
+    if (rf.length) out.rateFade = mean(rf);
+  }
+  if (A.hasGps && A.pieces.length) {
+    const fades = A.pieces.map(p => { const seg = A.st.slice(p.a, p.b + 1).filter(x => x.dps != null && x.dps > 0.8 && x.dps < 4.5); if (seg.length < 30) return null;
+      const k = Math.floor(seg.length / 3); const a = mean(seg.slice(0, k).map(x => x.dps)), b = mean(seg.slice(-k).map(x => x.dps)); return (b - a) / a * 100; }).filter(v => v != null);
+    if (fades.length) out.fade = mean(fades);
+  }
+  return out;
+}
+const FEATS = { lrDur: ['Left/right timing', 'points', 'right side longer', 'left side longer'], lrInt: ['Left/right pull', 'points', 'left pulling harder', 'right pulling harder'], lrWater: ['Blade time in water L−R', 'points', 'left blade in longer', 'right blade in longer'], fade: ['Stroke length fade in efforts', '%', 'holding length better', 'fading more'], rateFade: ['Stroke rate drop in efforts', '%', 'holding rate better', 'dropping rate more'] };
+
+function mlTrain() {
+  const real = sessions.filter(mlEligible);
+  const preview = real.length === 0 && sessions.some(s => s.source === 'demo' && s.timeKnown);
+  const pool = (preview ? sessions.filter(s => s.source === 'demo' && s.timeKnown) : real)
+    .filter(s => s.start > Date.now() - ML.LOOKBACK_DAYS * 864e5).sort((a, b) => b.start - a.start).slice(0, ML.MAX_SESSIONS);
+  const key = [ML.st.enabled, ML.st.excluded.join(','), settingsVer, pool.map(s => s.id + ':' + (s.updatedAt || 0) + ':' + s.strokes.length + ':' + (s.gps || []).length).join('|')].join('#');
+  if (ML.cache && ML.cache.key === key) return ML.cache.M;
+  const M = { preview, sessions: pool.length, minutes: 0, strokes: 0, gpsSessions: 0, rate: null, speed: null, base: null, feats: {}, suggestion: null, notes: [] };
+  if (!ML.st.enabled) { M.off = true; ML.cache = { key, M }; return M; }
+  const now = Date.now(), an = pool.map(s => ({ s, A: analyze(s), w: Math.pow(0.5, (now - s.start) / (ML.HALF_LIFE_DAYS * 864e5)) }));
+  // ---------- rate model ----------
+  const xs = [], ws = [], sessOf = [];
+  an.forEach(({ s, A, w }, si) => {
+    const ok = A.st.filter(x => isFinite(x.r20) && x.r20 >= ML.RATE_MIN && x.r20 <= ML.RATE_SANE);
+    M.minutes += sum(ok.map(x => x.dur)) / 60000; M.strokes += ok.length;
+    for (const x of mlPick(ok, ML.PER_SESSION)) { xs.push(x.r20); ws.push(w); sessOf.push(si); }
+  });
+  M.minutes = Math.round(M.minutes);
+  if (pool.length >= ML.MIN_SESSIONS && M.minutes >= ML.MIN_MINUTES && xs.length > 300) {
+    let best = null; for (let K = 2; K <= 4; K++) { const g = mlGmm(xs, ws, K); if (!best || g.bic < best.bic) best = g; }
+    const C = best.comps, top = C[C.length - 1];
+    const hasHard = C.length >= 2 && top.pi >= 0.05 && top.mu - C[C.length - 2].mu >= 8;
+    const cand = hasHard ? C.slice(0, -1) : C;
+    const steady = cand.reduce((a, b) => b.pi > a.pi ? b : a);
+    // between-session spread of the steady pace -> how sure we are
+    const per = an.map((_, si) => { const v = xs.filter((x, i) => sessOf[i] === si && Math.abs(x - steady.mu) <= 1.5 * steady.sd); return v.length >= 30 ? mean(v) : null; }).filter(v => v != null);
+    const se = per.length >= 2 ? Math.sqrt(sum(per.map(v => (v - mean(per)) ** 2)) / (per.length - 1)) / Math.sqrt(per.length) : 99;
+    const conf = per.length >= 6 && se <= 2 ? 'high' : per.length >= ML.MIN_SESSIONS && se <= 4 ? 'medium' : 'low';
+    M.rate = { comps: C, steady, hard: hasHard ? top : null, se, nPer: per.length, conf, hist: xs, ws };
+    M.base = Math.round(steady.mu);
+    // learned zones
+    // zone edges: recovery below your steady band, endurance up to just above base,
+    // race from just below your hard pace, tempo/threshold split the gap
+    let z = [steady.mu - Math.max(1.5 * steady.sd, 10), steady.mu + Math.max(steady.sd, 5)];
+    if (hasHard) { const z3 = Math.max(top.mu - Math.max(top.sd, 5), z[1] + 2 * ML.MIN_GAP); z.push((z[1] + z3) / 2, z3); }
+    else { const cz = settings.zones; z.push(z[1] + (cz[2] - cz[1]), z[1] + (cz[3] - cz[1])); }
+    z = z.map(v => Math.round(clamp(v, ML.RATE_MIN, ML.RATE_MAX)));
+    for (let i = 1; i < 4; i++) z[i] = Math.max(z[i], z[i - 1] + ML.MIN_GAP);
+    M.learnedZones = z;
+  } else M.notes.push('rate');
+  // ---------- speed model ----------
+  const rs = [], ys = [], bw = [], rateSeen = [];
+  an.forEach(({ A, w }) => { if (!A.hasGps) return; M.gpsSessions++; for (const b of A.bins) if (b.speed > 0.5 && b.speed < 7 && b.rate >= ML.RATE_MIN && b.rate <= ML.RATE_SANE && b.dps > 0.8 && b.dps < 4.5) { rs.push(b.rate); ys.push(b.speed); bw.push(w); } });
+  if (M.gpsSessions >= ML.MIN_GPS_SESSIONS && rs.length >= ML.MIN_GPS_BINS) {
+    const reg = mlBayesReg(rs, ys, bw);
+    if (reg) {
+      const lo = quantile(rs, 0.05), hi = quantile(rs, 0.95);
+      const at = r => { if (r < lo - 3 || r > hi + 3) return null; const p = reg.predict(r); return { r: Math.round(r), m: p.m, lo: p.m - 1.28 * p.sd, hi: p.m + 1.28 * p.sd }; };
+      // where extra rate stops paying: marginal speed per spm falls to a third of its value at base
+      let knee = null; const base = M.base || quantile(rs, 0.4); const slope = r => (reg.predict(r + 1).m - reg.predict(r - 1).m) / 2; const s0 = slope(base);
+      if (s0 > 0) for (let r = base; r <= hi; r += 1) if (slope(r) < s0 / 3) { knee = r; break; }
+      M.speed = { at, lo: Math.round(lo), hi: Math.round(hi), knee, n: rs.length, noise: reg.noise };
+    }
+  } else M.notes.push('speed');
+  // ---------- technique baselines (leave-one-out ready) ----------
+  M.featRows = an.map(({ s, A, w }) => ({ id: s.id, w, f: sessionFeatures(s, A) }));
+  mlSuggest(M);
+  ML.cache = { key, M };
+  return M;
+}
+function mlSuggest(M) {
+  M.suggestion = null;
+  // ----------  suggestion (bounded, needs confidence, never from demo data) ----------
+  if (M.rate && M.rate.conf !== 'low') {
+    const cur = settings.zones, tgt = M.learnedZones;
+    let step = cur.map((c, i) => c + clamp(tgt[i] - c, -ML.MAX_STEP, ML.MAX_STEP));
+    for (let i = 1; i < 4; i++) step[i] = Math.max(step[i], step[i - 1] + ML.MIN_GAP);
+    const zChange = step.some((v, i) => Math.abs(v - cur[i]) >= ML.MIN_CHANGE);
+    const curBase = settings.base;
+    const newBase = curBase == null ? M.base : curBase + clamp(M.base - curBase, -ML.MAX_STEP, ML.MAX_STEP);
+    const bChange = curBase == null || Math.abs(newBase - curBase) >= ML.MIN_CHANGE;
+    if (zChange || bChange) {
+      const sig = `${step.join(',')}|${newBase}`;
+      M.suggestion = { zones: zChange ? step : null, base: bChange ? newBase : null, sig, capped: step.some((v, i) => v !== tgt[i]) || newBase !== M.base, dismissed: ML.st.dismissed === sig };
+    }
+  }
+}
+// how a session compares with your usual (other sessions only)
+function mlCompare(s, A) {
+  const M = mlTrain(); if (M.off || !M.featRows) return null;
+  const mine = sessionFeatures(s, A), out = [];
+  for (const k of Object.keys(FEATS)) {
+    if (mine[k] == null) continue;
+    const others = M.featRows.filter(r => r.id !== s.id && r.f[k] != null);
+    if (others.length < 4) continue;
+    const st = wStats(others.map(r => r.f[k]), others.map(r => r.w)); if (!st) continue;
+    const sd = Math.max(st.sd, k === 'fade' ? 1.5 : 1), z = (mine[k] - st.m) / sd, d = mine[k] - st.m;
+    out.push({ k, z, d, v: mine[k], m: st.m, flag: Math.abs(z) >= 2 && Math.abs(d) >= 2 });
+  }
+  return { rows: out, n: M.sessions };
+}
+function mlApply(sg) {
+  ML.st.history.push({ at: Date.now(), what: 'Applied coach suggestion', zones: [...settings.zones], base: settings.base ?? null });
+  ML.st.history = ML.st.history.slice(-10);
+  if (sg.zones) settings.zones = sg.zones;
+  if (sg.base != null) settings.base = sg.base;
+  ML.st.dismissed = ''; mlSave(); saveSettings(); renderSettings();
+}
+function mlUndo() {
+  const h = ML.st.history.pop(); if (!h) return;
+  if (h.zones) settings.zones = h.zones; settings.base = h.base ?? null;
+  mlSave(); saveSettings(); renderSettings();
+}
+
+/* ---------- UI ---------- */
+function mlRateSvg(M) {
+  const R = M.rate, W = 320, H = 92, x0 = 40, x1 = 150, X = r => (r - x0) / (x1 - x0) * W;
+  const bins = new Array(56).fill(0); R.hist.forEach((r, i) => { const b = Math.floor((r - x0) / 2); if (b >= 0 && b < bins.length) bins[b] += R.ws[i]; });
+  const tot = sum(bins) || 1, dens = bins.map(b => b / tot / 2), peak = Math.max(...dens, 1e-6);
+  const pdf = r => sum(R.comps.map(c => c.pi * Math.exp(-0.5 * ((r - c.mu) / c.sd) ** 2) / (c.sd * 2.5066))), pk = Math.max(peak, ...Array.from({ length: 111 }, (_, i) => pdf(x0 + i)));
+  const Y = d => H - 14 - d / pk * (H - 22);
+  const bars = dens.map((d, i) => `<rect x="${X(x0 + i * 2).toFixed(1)}" y="${Y(d).toFixed(1)}" width="${(W / 55 - 1).toFixed(1)}" height="${(H - 14 - Y(d)).toFixed(1)}" fill="var(--line)"/>`).join('');
+  const line = Array.from({ length: 111 }, (_, i) => `${X(x0 + i).toFixed(1)},${Y(pdf(x0 + i)).toFixed(1)}`).join(' ');
+  const mark = (r, lab) => `<line x1="${X(r)}" x2="${X(r)}" y1="6" y2="${H - 14}" stroke="var(--brand)" stroke-dasharray="3 3"/><text x="${X(r) + 4}" y="14" font-size="10.5" fill="var(--text2)">${lab}</text>`;
+  const ticks = [50, 70, 90, 110, 130].map(r => `<text x="${X(r)}" y="${H - 2}" font-size="10" text-anchor="middle" fill="var(--text2)">${r}</text>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Your stroke rate distribution with the learned model">${bars}<polyline points="${line}" fill="none" stroke="var(--brand)" stroke-width="2"/>${mark(R.steady.mu, 'base')}${R.hard ? mark(R.hard.mu, 'hard') : ''}${ticks}</svg>`;
+}
+function renderCoach(el) {
+  if (!el) return;
+  let M; try { M = mlTrain(); } catch (e) { el.innerHTML = `<div class="card"><h3>Your paddling model</h3><p class="note">The model hit a problem and has switched itself off for this view (${esc(errMsg(e))}). Your sessions and settings are unaffected.</p></div>`; return; }
+  const toggle = `<label class="ml-tog"><input type="checkbox" id="mlOn" ${ML.st.enabled ? 'checked' : ''}> Learn from my sessions</label>`;
+  if (M.off) { el.innerHTML = `<div class="card coach"><div class="coach-h"><h3>Your paddling model ${HELP_BTN('coach')}</h3>${toggle}</div><p class="note">Learning is off. Nothing is being worked out from your sessions, and your zones stay exactly as you set them.</p></div>`; bindCoach(el, M); return; }
+  const need = [];
+  if (!M.rate) need.push(`${Math.min(M.sessions, ML.MIN_SESSIONS)} of ${ML.MIN_SESSIONS} sessions and ${Math.min(M.minutes, ML.MIN_MINUTES)} of ${ML.MIN_MINUTES} minutes paddled`);
+  const conf = M.rate ? `<span class="conf conf-${M.rate.conf}">${M.rate.conf} confidence</span>` : '';
+  const split = (r, lab) => { const p = M.speed && r != null ? M.speed.at(r) : null; return p ? `<tr><td>${lab}</td><td class="num">${Math.round(r)} spm</td><td class="num"><b>${fmtSplit(p.m)}</b></td><td class="num note">${fmtSplit(p.hi)}–${fmtSplit(p.lo)}</td></tr>` : ''; };
+  const sg = M.suggestion;
+  const sgHtml = M.preview ? '' : sg && !sg.dismissed ? `<div class="suggest"><b>Suggested update</b>
+      <div class="scroll"><table><thead><tr><th></th><th>Now</th><th>Suggested</th></tr></thead><tbody>
+      ${sg.base != null ? `<tr><td>Base pace</td><td class="num">${settings.base == null ? 'auto per session' : settings.base + ' spm'}</td><td class="num"><b>${sg.base} spm</b></td></tr>` : ''}
+      ${sg.zones ? `<tr><td>Zone boundaries</td><td class="num">${settings.zones.join(' / ')}</td><td class="num"><b>${sg.zones.join(' / ')}</b></td></tr>` : ''}
+      </tbody></table></div>
+      <p class="note">Why: across ${M.sessions} sessions your steady paddling centres on ${M.base} spm (±${Math.round(M.rate.steady.sd)})${M.rate.hard ? `, and your hard efforts on ${Math.round(M.rate.hard.mu)} spm` : ''}.${sg.capped ? ` Each update moves at most ${ML.MAX_STEP} spm, so it may suggest a further step later if this holds.` : ''} Base pace is what efforts are measured against; zones colour your charts and live screen.</p>
+      <div class="row"><button class="primary" id="mlApply">Apply</button><button class="ghost" id="mlDismiss">Not now</button></div></div>`
+    : sg && sg.dismissed ? `<p class="note">You skipped the last suggestion. It'll come back if your paddling keeps moving. <button class="linkbtn" id="mlShow">Show it again</button></p>` : M.rate && M.rate.conf === 'low' ? `<p class="note">No suggestions yet: your steady pace varies too much between sessions to be sure. More sessions will settle it.</p>` : M.rate ? `<p class="note">Your zones and base pace already match how you paddle.</p>` : '';
+  const last = ML.st.history[ML.st.history.length - 1];
+  el.innerHTML = `<div class="card coach">
+    <div class="coach-h"><h3>Your paddling model ${HELP_BTN('coach')}</h3>${toggle}</div>
+    ${M.preview ? `<p class="warnbox" style="font-size:13px">Preview using demo sessions, so you can see how it works. It only makes suggestions from your own real sessions.</p>` : ''}
+    <p class="note">${M.sessions ? `Learned from ${M.sessions} session${M.sessions > 1 ? 's' : ''} · ${(M.minutes / 60).toFixed(1)} h · ${M.strokes.toLocaleString('en-GB')} strokes, recent ones counting most.` : 'No real sessions to learn from yet.'} ${conf}</p>
+    ${need.length ? `<p class="note"><b>Still learning:</b> needs ${need.join(', ')}. Demo, simulated and excluded sessions don't count.</p>` : ''}
+    ${M.rate ? `<div class="coach-grid"><div><div class="k">Your base pace</div><div class="v num">${M.base}<span class="u"> spm ${M.rate.nPer >= 3 ? '±' + Math.max(1, Math.round(M.rate.se * 1.96)) : '(rough)'}</span></div></div>${M.rate.hard ? `<div><div class="k">Your hard pace</div><div class="v num">${Math.round(M.rate.hard.mu)}<span class="u"> spm</span></div></div>` : ''}</div>
+      ${mlRateSvg(M)}<p class="note" style="margin-top:2px">Grey bars: how often you paddle at each rate. Line: the model's fit, ${M.rate.comps.length} paddling modes found.</p>` : ''}
+    ${M.speed ? `<h4 style="margin:14px 0 4px">Predicted split</h4><div class="scroll"><table><thead><tr><th></th><th>Rate</th><th>Split</th><th>Likely range</th></tr></thead><tbody>
+      ${split(M.base, 'Base pace')}${M.rate && M.rate.hard ? split(M.rate.hard.mu, 'Hard pace') : ''}${split(settings.target ? (settings.target[0] + settings.target[1]) / 2 : null, 'Live target')}
+      </tbody></table></div><p class="note">${M.speed.knee ? `Above about <b>${M.speed.knee} spm</b>, extra rate is buying you little extra speed.` : ''} Wind, current and boat change the real numbers; the range covers 8 in 10 of your past efforts at that rate.</p>`
+      : M.rate ? `<p class="note">Speed predictions need ${ML.MIN_GPS_SESSIONS} sessions with GPS (have ${M.gpsSessions}).</p>` : ''}
+    ${sgHtml}
+    ${last ? `<p class="note" style="margin-top:10px">Last change ${fmtDate(last.at, false)}. <button class="linkbtn" id="mlUndo">Undo it</button> (back to ${last.zones ? last.zones.join(' / ') : 'previous zones'}${last.base != null ? `, base ${last.base}` : ', auto base'})</p>` : ''}
+    <details class="about" style="margin-top:12px"><summary><b>How it learns and stays safe</b></summary><ul class="note" style="margin:8px 0 0;padding-left:18px;display:grid;gap:4px">
+      <li><b>On your device only.</b> Nothing is sent anywhere to train it.</li>
+      <li><b>Your OK first.</b> It never changes your settings itself, every change can be undone, and each one moves at most ${ML.MAX_STEP} spm.</li>
+      <li><b>Enough data.</b> No suggestions until ${ML.MIN_SESSIONS}+ real sessions and ${ML.MIN_MINUTES}+ minutes, and not when it isn't confident.</li>
+      <li><b>Clean data.</b> Ignores demo and simulated sessions, sessions you exclude, and impossible readings (rates outside ${ML.RATE_MIN}–${ML.RATE_SANE} spm, GPS speed over 7 m/s).</li>
+      <li><b>Explains itself</b> and shows its uncertainty. It describes how you paddle; it isn't medical or training-load advice.</li>
+      <li>Method: a Gaussian mixture model finds your paddling modes, Bayesian regression links rate to speed, and recency weighting (half-life ${ML.HALF_LIFE_DAYS} days) lets it follow you as you change.</li>
+    </ul><div class="row" style="margin-top:10px"><button class="ghost" id="mlReset">Reset what it learned</button></div></details>
+  </div>`;
+  bindCoach(el, M);
+}
+function bindCoach(el, M) {
+  const on = $('#mlOn', el); if (on) on.onchange = () => { ML.st.enabled = on.checked; mlSave(); renderCoach(el); };
+  const ap = $('#mlApply', el); if (ap) ap.onclick = async () => {
+    const sg = M.suggestion; if (!sg || M.preview) return;
+    if (!await confirmBox('Apply these changes?', `${sg.base != null ? `Base pace → <b>${sg.base} spm</b><br>` : ''}${sg.zones ? `Zones → <b>${sg.zones.join(' / ')}</b><br>` : ''}Efforts and zone charts on all sessions will be worked out again. You can undo this.`, 'Apply')) return;
+    mlApply(sg); toast('Updated. Undo is on the Progress tab.'); curView === 'progress' ? renderProgress() : renderCoach(el);
+  };
+  const ds = $('#mlDismiss', el); if (ds) ds.onclick = () => { ML.st.dismissed = M.suggestion.sig; mlSave(); renderCoach(el); };
+  const sh = $('#mlShow', el); if (sh) sh.onclick = () => { ML.st.dismissed = ''; mlSave(); renderCoach(el); };
+  const un = $('#mlUndo', el); if (un) un.onclick = () => { mlUndo(); toast('Change undone'); curView === 'progress' ? renderProgress() : renderCoach(el); };
+  const rs = $('#mlReset', el); if (rs) rs.onclick = async () => { if (!await confirmBox('Reset the model?', 'Clears skipped suggestions, excluded sessions and the undo history. Your sessions and current zones stay as they are.', 'Reset', true)) return; ML.st = { enabled: true, dismissed: '', excluded: [], history: [] }; mlSave(); renderCoach(el); };
+}
+function renderUsual(el, s, A) {
+  if (!el) return;
+  const eligible = s.timeKnown && s.source !== 'demo' && s.strokes.length >= 300;
+  let C = null; try { C = mlCompare(s, A); } catch (e) { }
+  const rows = C ? C.rows : [];
+  const fmt = r => { const [lab, unit, pos, neg] = FEATS[r.k]; const dir = r.d > 0 ? pos : neg; return `<li><b>${lab}:</b> ${r.v >= 0 ? '+' : ''}${r.v.toFixed(1)} vs your usual ${r.m >= 0 ? '+' : ''}${r.m.toFixed(1)} ${unit} (${dir} than normal)</li>`; };
+  const flagged = rows.filter(r => r.flag);
+  el.innerHTML = `<div class="card"><h3>Compared with your usual ${HELP_BTN('usual')}</h3>
+    ${!ML.st.enabled ? '<p class="note">Learning is switched off (Progress tab).</p>' : rows.length ? (flagged.length ? `<ul class="note" style="padding-left:18px;margin:6px 0">${flagged.map(fmt).join('')}</ul><p class="note">Unusual for you, but not necessarily bad: tiredness, wind or a new boat can all do this.</p>` : `<p class="note">Everything is within your normal range (checked ${rows.length} technique measures against your other sessions).</p>`)
+      : '<p class="note">Needs at least 4 other sessions with the same data before it can tell what\'s normal for you.</p>'}
+    ${eligible ? `<label class="ml-tog" style="margin-top:8px"><input type="checkbox" id="mlUse" ${mlExcluded(s) ? '' : 'checked'}> Use this session for learning</label><p class="note">Untick for odd sessions: a different paddle, a race warm-up only, a sensor glitch.</p>` : `<p class="note" style="margin-top:6px">${s.source === 'demo' ? 'Demo sessions are never used for learning.' : 'Sessions without a real date or under 300 strokes aren\'t used for learning.'}</p>`}
+  </div>`;
+  const u = $('#mlUse', el); if (u) u.onchange = () => { ML.st.excluded = u.checked ? ML.st.excluded.filter(id => id !== s.id) : [...ML.st.excluded, s.id]; mlSave(); toast(u.checked ? 'This session will be used for learning' : 'This session won\'t be used for learning'); };
+}
+
 function renderProgress() {
   const v = $('#view-progress');
   const list = [...sessions].filter(s => s.timeKnown).sort((a, b) => a.start - b.start);
@@ -1372,6 +1749,7 @@ function renderProgress() {
   $$('[data-open]', v).forEach(a => a.onclick = e => { e.preventDefault(); openSession(a.dataset.open); });
   const lser = [{ xs, ys: lr, color: '--rate', markers: true }, { xs, ys: li, color: '--speed', markers: true }];
   plot($('#pLr'), { label: 'Left/right timing and intensity difference for each session, in percent.', series: lser, nearest: true, zeroLine: true, xTicks: dayTicks, xFmt: dateFmt, yFmt: v => (v > 0 ? '+' : '') + v.toFixed(0) + '%', tip: (si, i) => `<b>${si ? 'Intensity' : 'Timing'} ${lser[si].ys[i] > 0 ? '+' : ''}${lser[si].ys[i].toFixed(1)}%</b><br>${esc(an[i].s.name)}, ${dateFmt(xs[i])}` });
+  const tl = $('.tiles', v); if (tl) { tl.insertAdjacentHTML('afterend', '<div id="coach"></div>'); renderCoach($('#coach')); }
 }
 
 /* ---------- Sensor ---------- */
@@ -1400,7 +1778,8 @@ function renderSensor() {
     const st = BLE.status; const pctB = clamp(Math.round((st.mv - 3300) / 900 * 100), 0, 100);
     $('#sState').textContent = BLE.dev?.name || 'CatchSensor'; $('#sDetail').textContent = st.flashOk ? 'Connected. Clock synced.' : 'Connected, but the sensor reports a memory problem.';
     const strokesStored = Math.max(0, st.records); const cap = 131071;
-    $('#sTiles').innerHTML = `<div class="tile"><div class="k">Battery</div><div class="v">${pctB}<span class="u">%, ${(st.mv / 1000).toFixed(2)} V</span></div></div><div class="tile"><div class="k">Stored records</div><div class="v">${strokesStored.toLocaleString('en-GB')}</div></div><div class="tile"><div class="k">Memory used</div><div class="v">${(strokesStored / cap * 100).toFixed(1)}<span class="u">%</span></div></div><div class="tile"><div class="k">On for</div><div class="v">${fmtDur(st.millis + (Date.now() - BLE.statusAt))}</div></div>${gpsTile(st.gps)}`;
+    $('#sTiles').innerHTML = `<div class="tile"><div class="k">Battery</div><div class="v">${pctB}<span class="u">%</span></div></div><div class="tile"><div class="k">Memory used</div><div class="v">${(strokesStored / cap * 100).toFixed(1)}<span class="u">%</span></div></div>${gpsTile(st.gps)}
+      <details class="tech" style="grid-column:1/-1"><summary class="note">Technical details</summary><p class="note num" style="margin-top:6px">Battery ${(st.mv / 1000).toFixed(2)} V · ${strokesStored.toLocaleString('en-GB')} records stored · on for ${fmtDur(st.millis + (Date.now() - BLE.statusAt))}${st.fw != null ? ' · firmware v' + st.fw : ''}</p></details>`;
   } else if (!BLE.connected) { $('#sState').textContent = 'Not connected'; $('#sDetail').textContent = 'Give the paddle a shake to wake the sensor (two green blinks), then press Connect.'; }
 }
 $('#btnConnect').onclick = async () => {
@@ -1438,7 +1817,7 @@ $('#btnErase').onclick = async () => {
 /* ---------- Settings ---------- */
 function renderSettings() {
   renderAccount(); renderStrava();
-  $('#setName').value = settings.name; $('#setSwap').checked = settings.swap; $('#setUnits').value = settings.units; $('#setGap').value = settings.gapMin;
+  $('#setName').value = settings.name; $('#setSwap').checked = settings.swap; $('#setUnits').value = settings.units; $('#setGap').value = settings.gapMin; $('#setBase').value = settings.base ?? '';
   $('#setTlo').value = settings.target[0]; $('#setThi').value = settings.target[1];
   $('#setZones').innerHTML = settings.zones.map((z, i) => `<input type="number" data-i="${i}" value="${z}" aria-label="Zone boundary ${i + 1}">`).join('');
   $$('#setZones input').forEach(inp => inp.onchange = () => { const z = $$('#setZones input').map(x => +x.value); if (z.every((v, i) => !i || v > z[i - 1])) { settings.zones = z; saveSettings(); toast('Zones updated'); } else { toast('Each zone number must be bigger than the one to its left, e.g. 60, 80, 95, 110', 4500); renderSettings(); } });
@@ -1447,6 +1826,7 @@ $('#setName').onchange = e => { settings.name = e.target.value; saveSettings(); 
 $('#setSwap').onchange = e => { settings.swap = e.target.checked; saveSettings(); toast('Left and right swapped'); };
 $('#setUnits').onchange = e => { settings.units = e.target.value; saveSettings(); };
 $('#setGap').onchange = e => { settings.gapMin = clamp(+e.target.value || 5, 1, 120); saveSettings(); };
+$('#setBase').onchange = e => { const v = e.target.value.trim(); if (v === '') settings.base = null; else if (Number.isFinite(+v) && +v >= 30 && +v <= 180) settings.base = Math.round(+v); else { toast('Base pace must be between 30 and 180 spm, or blank for auto', 4500); e.target.value = settings.base ?? ''; return; } saveSettings(); };
 $('#setTlo').onchange = $('#setThi').onchange = () => { const lo = +$('#setTlo').value, hi = +$('#setThi').value; if (lo < hi) { settings.target = [lo, hi]; saveSettings(); } else toast('The first target number must be lower than the second, e.g. 100 to 110', 4500); };
 $('#btnBackup').onclick = () => download(`catch-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ app: 'catch', v: 1, settings, sessions }), 'application/json');
 $('#inBackup').onchange = async e => {
@@ -1467,14 +1847,17 @@ const HELP = {
     : ['Strava', 'For now, sessions go to Strava as a file: tap "Download for Strava" on a session. The file carries your time, route, distance, speed and stroke rate (as cadence). Everything else the sensor measures (left/right balance, blade time, shaft angle, pull, efforts, zones, best efforts) is in a ready-made description that\'s copied for you to paste. Strava\'s own privacy settings apply once it\'s uploaded.'],
   name: ['Your name', 'Optional. Just for you, it isn\'t shared anywhere.'],
   swap: ['Swap left and right', 'The sensor tells left from right by which way the shaft tips, so clamping it the other way round flips them. To check: do 10 strokes on your left side only. If Catch calls them right strokes, tick this box.'],
-  zones: ['Rate zones', 'These numbers split stroke rate into five training zones: Recovery, Endurance, Tempo, Threshold and Race. Each number is where one zone ends and the next begins, in strokes per minute (left and right both count). For example, with 80 and 95, anything from 80 to 94 spm counts as Tempo. Set them to match your coach\'s zones. They drive the "Time in rate zones" bar and the route map colours.'],
+  zones: ['Rate zones', 'These numbers split stroke rate into five training zones: Recovery, Endurance, Tempo, Threshold and Race. Each number is where one zone ends and the next begins, in strokes per minute (left and right both count). For example, with 80 and 95, anything from 80 to 94 spm counts as Tempo. Set them to match your coach\'s zones. They drive the "Time in rate zones" bar and the route map colours. For reference, a study of 25 elite Danish sprint paddlers found about 75 spm at 12 km/h, 93 spm at 15 km/h and 125 spm flat out (Klitgaard, Aalborg University, 2021). The paddling model on the Progress tab can suggest zones from your own data.'],
   target: ['Target rate', 'Only used in live mode. Set the stroke rate you\'re aiming to hold today, e.g. 100 to 110 for a threshold piece. The big rate number then says "On target" when you\'re inside the band, or warns you when you drift above or below it.'],
   units: ['Speed units', 'How boat speed is shown: kilometres per hour or metres per second. Splits are always per 500 m.'],
   gap: ['Split sessions after', 'The sensor records every stroke in one long list. When you sync, Catch starts a new session wherever you stopped paddling for longer than this. 5 minutes suits most outings. Raise it if you take long rests and want one outing kept as a single session; lower it to split back-to-back pieces.'],
   data: ['Your data', 'Export backup saves every session on this device to a file. Import adds them back, e.g. on a new phone. "Clear this device" only removes sessions from this browser. If you\'re signed in, they stay safe in your account.'],
   rate: ['Stroke rate', 'Strokes per minute, counting every stroke on both sides, the same way SpeedCoach and Vaaka count. Smoothed over 6 strokes, so single wobbles don\'t show.'],
+  base: ['Base pace', 'Your normal steady stroke rate. Efforts are found where your rate rises clearly above it. Leave it blank and Catch works it out per session; the paddling model on the Progress tab can suggest a value learned from all your sessions.'],
+  coach: ['Your paddling model', 'Catch learns how you paddle from your own sessions, on this device: your normal steady rate (base pace), your hard pace, how fast you go at each rate, and your usual left/right balance. When your settings no longer match how you paddle, it suggests an update. Nothing changes until you tap Apply, and you can undo it.'],
+  usual: ['Compared with your usual', 'Checks this session\'s technique numbers against your other sessions and only mentions what\'s clearly out of your normal range (more than about 2 spreads away). Normal for one paddler can be unusual for another, so this beats fixed rules.'],
   efforts: ['Efforts', 'Catch finds your hard pieces automatically: anywhere your rate rises clearly above your normal pace for at least 30 seconds. Rhythm is how much your stroke timing varied (lower is smoother). Fade compares distance per stroke in the last third of an effort with the first third.'],
-  lr: ['Left vs right', 'Compares your two sides. Stroke time is catch to catch. Blade in water is the share of each stroke the blade spends down. Pull intensity comes from how hard the paddle accelerates, so it shows effort, not exact force. The green zone means within a few percent, which is well balanced.'],
+  lr: ['Left vs right', 'Compares your two sides. Stroke time is catch to catch. Blade in water is the share of each stroke the blade spends down. Pull intensity comes from how hard the paddle accelerates, so it shows effort, not exact force. The green zone means within a few percent, which is well balanced. For reference, elite sprinters keep the blade in the water for up to about 63% of each stroke over 200 m, and getting faster rates by trimming the end of the pull (a quicker exit) works better than shortening the whole stroke (Klitgaard 2021, summarising McDonnell and Gomes). Catch measures blade time from paddle motion, so treat your % as a trend to compare with yourself rather than an exact match.'],
   efficiency: ['Efficiency curve', 'Each dot is 12 strokes: how fast you were rating and how far each stroke carried the boat. Everyone loses some distance per stroke as rate goes up. A flatter line means you keep your length better at high rates, which is the sign of good technique and power.'],
   bests: ['Best efforts', 'Your fastest time over 200 m, 500 m and 1000 m within a session, worked out from GPS speed. PB marks your best of all time. GPS has some error, so treat short distances as a guide.'],
   gps: ['GPS status', 'Live from the sensor\'s own GPS. "Heard" is how many satellites it can pick up at all; it needs about 4 good ones for a fix. Signal strength: under 25 dB is weak (trees, buildings, antenna facing down), 25 to 35 is OK, over 35 is good. The very first fix can take 5 to 15 minutes; after that it\'s usually under a minute. Wait for "✓ Fix" (or the sensor\'s single blue blink) before you set off.'],
@@ -1733,7 +2116,7 @@ async function handleStravaReturn() {
 function stravaSummary(s, A) {
   const W = A.whole, L = [], f1 = x => x.toFixed(1), add = (...x) => L.push(x.filter(v => v != null && v !== '').join(''));
   const maxRate = A.st.length ? Math.max(...A.st.map(x => x.sm)) : null;
-  add('🛶 ', s.name, ' (recorded with Catch)');
+  add(s.name, ' (recorded with Catch)');
   add('Time ', fmtDur(W.time), W.dist ? ` · ${(W.dist / 1000).toFixed(2)} km` : '', ` · ${A.n} strokes`);
   add('Rate: avg ', Math.round(W.rate), ' spm', maxRate ? `, peak ${Math.round(maxRate)} spm` : '');
   if (W.speed) add('Split: avg ', fmtSplit(W.speed), ' /500 m', W.dps ? ` · ${W.dps.toFixed(2)} m per stroke` : '');

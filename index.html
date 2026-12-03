@@ -17,10 +17,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Catch: paddle stroke analytics</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
-<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous" media="print" onload="this.media='all'">
+<script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" crossorigin="anonymous"></script>
 <style>
 :root{
   color-scheme: light;
@@ -2667,11 +2667,14 @@ $('#btnStop').onclick = stopLive;
 (async () => {
   await Store.init();
   sessions = (await Store.all()).map(cleanSession).filter(Boolean);
+  updatePill();
+  show('sessions');                                   // your sessions straight away, from this phone
+  if (!BLE.supported) $('#optSim').checked = true;
+  // the account library loads after the page is drawn (deferred), then sign-in and sync start
+  if (document.readyState === 'loading') await new Promise(r => addEventListener('DOMContentLoaded', r, { once: true }));
   Cloud.init();
   if (Cloud.sb) { try { const { data } = await Cloud.sb.auth.getSession(); Cloud.user = data.session ? data.session.user : null; } catch (e) { } }
-  updatePill();
-  show('sessions');
-  if (!BLE.supported) $('#optSim').checked = true;
+  if (curView === 'settings') renderSettings();
   await handleStravaReturn();
   if (Cloud.user) Cloud.sync();
 })();

@@ -2680,6 +2680,12 @@ const libsReady = new Promise(r => { if (window.supabase || document.readyState 
   await handleStravaReturn();
   if (Cloud.user) Cloud.sync();
 })();
+// coming back to Catch (e.g. after syncing the sensor in Bluefy): fetch new sessions from your account
+let lastResumeSync = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || !Cloud.user || Cloud.syncing || Date.now() - lastResumeSync < 30000) return;
+  lastResumeSync = Date.now(); Cloud.sync();
+});
 
 /* ---------- install as an app (home screen icon, full screen, works offline) ---------- */
 let installEvt = null;

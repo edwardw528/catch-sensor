@@ -2664,6 +2664,8 @@ $('#btnStart').onclick = startLive;
 $('#btnStop').onclick = stopLive;
 
 /* ---------- boot ---------- */
+// fires only after the deferred libraries (map + account) have run; set up now, while the page is still loading
+const libsReady = new Promise(r => { if (window.supabase || document.readyState === 'complete') r(); else addEventListener('DOMContentLoaded', r, { once: true }); });
 (async () => {
   await Store.init();
   sessions = (await Store.all()).map(cleanSession).filter(Boolean);
@@ -2671,7 +2673,7 @@ $('#btnStop').onclick = stopLive;
   show('sessions');                                   // your sessions straight away, from this phone
   if (!BLE.supported) $('#optSim').checked = true;
   // the account library loads after the page is drawn (deferred), then sign-in and sync start
-  if (document.readyState === 'loading') await new Promise(r => addEventListener('DOMContentLoaded', r, { once: true }));
+  await libsReady;
   Cloud.init();
   if (Cloud.sb) { try { const { data } = await Cloud.sb.auth.getSession(); Cloud.user = data.session ? data.session.user : null; } catch (e) { } }
   if (curView === 'settings') renderSettings();

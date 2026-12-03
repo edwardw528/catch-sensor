@@ -3,9 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://cdn.jsdelivr.net https://*.tile.openstreetmap.org https://tile.openstreetmap.org; connect-src 'self' https://goulaxtxmxahnoreqmxr.supabase.co wss://goulaxtxmxahnoreqmxr.supabase.co https://overpass-api.de; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://cdn.jsdelivr.net https://*.tile.openstreetmap.org https://tile.openstreetmap.org; connect-src 'self' https://goulaxtxmxahnoreqmxr.supabase.co wss://goulaxtxmxahnoreqmxr.supabase.co https://overpass-api.de; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'">
 <meta name="referrer" content="no-referrer">
-<title>Catch — paddle stroke analytics</title>
+<meta name="description" content="Catch: stroke rate, splits and left/right balance from your own paddle sensor.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16191c" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Catch">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Catch: paddle stroke analytics</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
@@ -144,7 +154,7 @@ details summary{cursor:pointer;font-weight:700}
 .warnbox{background:var(--warn-bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px}
 .parts td:last-child,.parts th:last-child{text-align:right}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;max-width:90vw}
-#modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:4000;padding:20px}
 #modal .box{background:var(--card);border-radius:16px;padding:20px;max-width:420px;width:100%}
 .progress{height:8px;background:var(--grid);border-radius:4px;overflow:hidden;margin:10px 0}
 .progress div{height:100%;background:var(--rate);width:0}
@@ -152,7 +162,7 @@ details summary{cursor:pointer;font-weight:700}
 .wk .b{height:14px;background:var(--rate);border-radius:0 4px 4px 0;min-width:2px}
 .help{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text2);font-size:12px;font-weight:700;cursor:pointer;padding:0;margin-left:6px;vertical-align:1px;line-height:1}
 .help:hover,.help[aria-expanded=true]{border-color:var(--text2);color:var(--text)}
-.pop{position:absolute;z-index:70;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.18);font-size:14px}
+.pop{position:absolute;z-index:3000;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.18);font-size:14px}
 .pop b{display:block;margin-bottom:4px}
 .pop p{margin:0;color:var(--text2);line-height:1.5}
 .lab{display:flex;align-items:center}
@@ -160,7 +170,7 @@ details summary{cursor:pointer;font-weight:700}
 .inp{padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);min-width:0}
 select.inp{max-width:100%}
 .pb{display:inline-block;font-size:12px;font-weight:700;color:var(--good);margin-left:6px}
-.mapbox{height:320px;border-radius:10px;overflow:hidden;margin-top:10px;background:var(--grid)}
+.mapbox{height:320px;border-radius:10px;overflow:hidden;margin-top:10px;background:var(--grid);position:relative;z-index:0;isolation:isolate}
 .cmp td.d{font-weight:600}
 .better{color:var(--good)} .worse{color:var(--warn)}
 .sel2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
@@ -416,13 +426,20 @@ a{color:var(--brand)}
 .suggest table{margin:6px 0}
 .linkbtn{background:none;border:0;padding:0;color:var(--brand);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
 .coach table td,.coach table th{padding:5px 10px 5px 0;text-align:left}
+
+/* installed app: keep clear of the notch and the home bar */
+@media (display-mode: standalone){
+  header.top{padding-top:calc(env(safe-area-inset-top) + 10px)}
+  body{padding-bottom:env(safe-area-inset-bottom)}
+}
+.install-steps li span b{white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="brand">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="14.5" width="26" height="3" rx="1.5" transform="rotate(-28 16 16)" fill="currentColor"/><ellipse cx="5.5" cy="22.5" rx="3.2" ry="6" transform="rotate(-28 5.5 22.5)" fill="var(--brand)"/><ellipse cx="26.5" cy="9.5" rx="3.2" ry="6" transform="rotate(-28 26.5 9.5)" fill="var(--brand)"/></svg>
+    <svg viewBox="0 0 32 32" aria-hidden="true"><g transform="rotate(-35 16 16)"><rect x="3" y="14.9" width="26" height="2.2" rx="1.1" fill="currentColor"/><path d="M-1.5 16 C 0 12.4, 6 12.6, 8.5 15.1 L 8.5 16.9 C 6 19.4, 0 19.6, -1.5 16 Z" fill="var(--brand)"/><path d="M33.5 16 C 32 14.3, 26 14.4, 23.5 15.4 L 23.5 16.6 C 26 17.6, 32 17.7, 33.5 16 Z" fill="var(--brand)"/></g></svg>
     Catch
   </div>
   <nav id="nav">
@@ -589,13 +606,22 @@ a{color:var(--brand)}
       <div class="field"><div class="lab"><label for="setGap">Split sessions after</label><button type="button" class="help" data-help="gap" aria-label="About splitting sessions" aria-expanded="false">?</button></div><div class="zin"><input type="number" class="inp" id="setGap" min="1" max="120"> <span class="note">minutes stopped</span></div></div>
       <div class="field"><div class="lab"><label for="setBase">Base pace</label><button type="button" class="help" data-help="base" aria-label="About base pace" aria-expanded="false">?</button></div><div class="zin"><input type="number" class="inp" id="setBase" min="30" max="180" placeholder="Auto"> <span class="note">spm, blank = auto</span></div></div>
       <div class="field" style="grid-column:1/-1"><div class="lab"><label>Rate zones (spm)</label><button type="button" class="help" data-help="zones" aria-label="About rate zones" aria-expanded="false">?</button></div><div class="zin" id="setZones"></div><p class="note">Recovery | Endurance | Tempo | Threshold | Race</p></div>
-      <div class="field" style="grid-column:1/-1"><label style="display:flex;gap:8px;align-items:center;font-weight:600;font-size:13.5px"><input type="checkbox" id="setOsm"> Look up which way rivers flow</label><p class="note">Sends a rough box around a route (about 1 km, never the track) to OpenStreetMap when you tap "Find downstream" on a session. Answers are remembered per place. <button class="linkbtn" id="flowForget">Forget saved river directions</button></p></div>
+      <div class="field" style="grid-column:1/-1"><div class="lab"><label for="setOsm">River flow direction</label><button type="button" class="help" data-help="flow" aria-label="About river flow direction" aria-expanded="false">?</button></div>
+        <p class="note">On a river you're faster one way. Tell Catch which way is downstream and it can say how much the current helped or cost you.</p>
+        <ol class="steps" style="margin:8px 0 6px;max-width:none">
+          <li><span>Open a session paddled on a river (out and back, with at least one turn).</span></li>
+          <li><span>Under <b>Boat speed</b>, tap <b>Find downstream</b> to look the river up on OpenStreetMap, or <b>Set it myself</b> and pick which way leg 1 went.</span></li>
+          <li><span>Done: it's remembered for that stretch of water, so later sessions there are worked out automatically.</span></li>
+        </ol>
+        <label style="display:flex;gap:8px;align-items:center;font-size:13.5px;margin-top:4px"><input type="checkbox" id="setOsm"> Allow OpenStreetMap lookups</label>
+        <p class="note">Only sends a rough box around the route (rounded to about 1 km), never your track, and only when you tap Find downstream. <button class="linkbtn" id="flowForget">Forget saved river directions</button></p></div>
       <div class="field" style="grid-column:1/-1"><label style="display:flex;gap:8px;align-items:center;font-weight:600;font-size:13.5px"><input type="checkbox" id="setSwap"> Swap left and right</label><p class="note">Tick this if Catch calls your left strokes right ones. <button type="button" class="help" data-help="swap" aria-label="About swapping left and right" aria-expanded="false">?</button></p></div>
     </div>
   </div>
   <div class="card">
     <details class="about"><summary><h3 style="display:inline">About and privacy</h3></summary><p class="note" style="max-width:64ch;margin-top:4px">Without an account, everything stays in this browser on this device. If you sign in, your sessions are also saved to a database in London (Supabase), locked so only your account can read them. GPS is only used while a live session is recording. Route maps show your full route, start and finish included, and only you can see them. Uploading to Strava sends the full session, route included, to Strava, where Strava's own privacy settings apply: set up a privacy zone there to hide where you launch. If you turn on river lookups, a rough box around that route (about 1 km) is sent to OpenStreetMap to find the river. There are no ads, cookies or analytics. Deleting your account removes all your sessions from the database.</p></details>
   </div>
+  <div class="card" id="installCard"><h3>Install Catch</h3><div id="installBody"></div></div>
   <div class="card">
     <div class="lab"><h3>Your data</h3><button type="button" class="help" data-help="data" aria-label="About your data" aria-expanded="false">?</button></div>
     <div class="row" style="margin-top:10px">
@@ -1062,7 +1088,7 @@ function plot(el, o) {
   draw(null);
   return { draw };
 }
-const minFmt = v => `${Math.round(v)} min`;
+const minFmt = v => Math.abs(v - Math.round(v)) > 0.01 && v < 20 ? `${Math.floor(v)}:${String(Math.round((v - Math.floor(v)) * 60)).padStart(2, '0')}` : `${Math.round(v)} min`;
 const elapsedFmt = m => fmtDur(m * 60000);
 
 /* =====================================================================
@@ -2191,6 +2217,7 @@ const HELP = {
   coach: ['Your paddling model', 'Catch learns how you paddle from your own sessions, on this device: your normal steady rate (base pace), your hard pace, how fast you go at each rate, and your usual left/right balance. When your settings no longer match how you paddle, it suggests an update. Nothing changes until you tap Apply, and you can undo it.'],
   usual: ['Compared with your usual', 'Checks this session\'s technique numbers against your other sessions and only mentions what\'s clearly out of your normal range (more than about 2 spreads away). Normal for one paddler can be unusual for another, so this beats fixed rules.'],
   group: ['Group paddling', 'Sitting on someone\'s wash (their wake) lets you go faster for the same work, and leading is harder. Tap the button on each effort to say if you Led, were On a wash, or went Solo. Wash efforts still show in your session but are left out of your speed predictions, the river current estimate and your PBs, so they don\'t make you look faster than you are. If an effort was clearly faster or slower than your usual for that stroke rate, Catch hints at it. It can\'t see other boats, so it only suggests: you decide.'],
+  flow: ['River flow direction', 'Catch already spots the turns in an out-and-back river session and measures how much faster one direction was. Knowing which way is downstream lets it say "downstream gave you 1 km/h" instead of "one way was faster", spot days when the wind beat the current, and treat canals as still water (so any difference is wind). Set it once per stretch of water: by OpenStreetMap lookup (rivers there are drawn pointing downstream) or by hand.'],
   portage: ['Portages', 'When your strokes stop for 25 s or more but GPS shows you still moving at walking or running pace, Catch counts it as a portage (getting out and carrying the boat). Tick Raced for race portages: they count in best efforts. Training portages are left out so they don\'t make your best efforts look faster. Splits, rate and distance per stroke always use only the paddling.'],
   efforts: ['Efforts', 'Catch finds your hard pieces automatically: anywhere your rate rises clearly above your normal pace for at least 30 seconds. Rhythm is how much your stroke timing varied (lower is smoother). Fade compares distance per stroke in the last third of an effort with the first third.'],
   lr: ['Left vs right', 'Compares your two sides. Stroke time is catch to catch. Blade in water is the share of each stroke the blade spends down. Pull intensity comes from how hard the paddle accelerates, so it shows effort, not exact force. The green zone means within a few percent, which is well balanced. For reference, elite sprinters keep the blade in the water for up to about 63% of each stroke over 200 m, and getting faster rates by trimming the end of the pull (a quicker exit) works better than shortening the whole stroke (Klitgaard 2021, summarising McDonnell and Gomes). Catch measures blade time from paddle motion, so treat your % as a trend to compare with yourself rather than an exact match.'],
@@ -2648,6 +2675,25 @@ $('#btnStop').onclick = stopLive;
   await handleStravaReturn();
   if (Cloud.user) Cloud.sync();
 })();
+
+/* ---------- install as an app (home screen icon, full screen, works offline) ---------- */
+let installEvt = null;
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function renderInstall() {
+  const el = $('#installBody'); if (!el) return;
+  if (isStandalone()) { el.innerHTML = `<p class="note">Installed. You're using Catch as an app.${isIOS() ? ' Syncing the sensor still needs Bluefy on iPhone (see below).' : ''}</p>`; return; }
+  const iosNote = `<p class="note" style="margin-top:8px"><b>iPhone and Bluetooth:</b> apps installed from Safari can't use Bluetooth (Apple blocks it). So on iPhone, keep <b>syncing the sensor in Bluefy</b>, and use the home-screen app for everything else. Sign in (Settings → Account) in both so your sessions show up in each.</p>`;
+  if (isIOS()) el.innerHTML = `<p class="note">Put Catch on your home screen so it opens full screen like an app, even with no signal at the club:</p>
+    <ol class="steps install-steps" style="margin:10px 0 0;max-width:none"><li><span>Open this page in <b>Safari</b>.</span></li><li><span>Tap <b>Share</b> (the square with an arrow).</span></li><li><span>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</span></li></ol>${iosNote}`;
+  else if (installEvt) el.innerHTML = `<p class="note">Add Catch to your home screen or desktop: it opens in its own window, works offline, and Bluetooth sync works inside it.</p><div class="row" style="margin-top:10px"><button class="primary" id="btnInstall">Install Catch</button></div>`;
+  else el.innerHTML = `<p class="note">In Chrome or Edge: open the browser menu (⋮) and choose <b>Install Catch</b> or <b>Add to Home screen</b>. It then opens in its own window, works offline, and Bluetooth sync works inside it.</p>`;
+  const b = $('#btnInstall'); if (b) b.onclick = async () => { installEvt.prompt(); const r = await installEvt.userChoice; installEvt = null; if (r && r.outcome === 'accepted') toast('Catch installed'); renderInstall(); };
+}
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; renderInstall(); });
+addEventListener('appinstalled', () => { installEvt = null; renderInstall(); });
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => { });
+renderInstall();
 </script>
 </body>
 </html>

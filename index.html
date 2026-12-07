@@ -1280,6 +1280,8 @@ function recordsToSessions(recs) {
     if (cur.nMs0 == null) cur.nMs0 = r.tMs; cur.ms1 = r.tMs + r.dur;
     cur.strokes.push([toTime(r, cur.known), r.side, r.dur, r.water, r.gyro, r.tilt, r.inten, key]);
   }
+  const short = groups.filter(g => g.strokes.length && g.strokes.length < 30);
+  recordsToSessions.short = { blocks: short.length, strokes: short.reduce((n, g) => n + g.strokes.length, 0) };
   return groups.filter(g => g.strokes.length >= 30).map(g => {
     const st = g.strokes, start = st[0][0], end = st[st.length - 1][0] + st[st.length - 1][2];
     const h = new Date(start).getHours();
@@ -2109,7 +2111,7 @@ function sensorV3Tiles(st) {
   if (st.flags == null) return st.fw != null && st.fw < 4 ? `<div class="tile" style="grid-column:1/-1"><div class="k">Firmware</div><div class="note">This sensor runs older firmware (v${st.fw}). Upload CatchSensor_v3 for mount-any-way, GPS sleep and memory-full protection.</div></div>` : '';
   const full = st.flags & 1, mounted = st.flags & 2, waiting = st.flags & 4;
   return `<div class="tile"><div class="k">Mount</div><div class="v" style="font-size:20px">${mounted ? '✓ Learned' : 'Learning'}</div><div class="note">${mounted ? 'Knows which way the shaft runs.' : 'Paddle for ~5 s and it works it out.'} <button class="linkbtn" id="btnRelearn">Relearn</button></div></div>
-    <div class="tile"><div class="k">Logging</div><div class="v" style="font-size:20px">${full ? '<span class="danger-text">Memory full</span>' : waiting ? 'Waiting' : '● Recording'}</div><div class="note">${full ? 'Sync, then clear sensor memory.' : waiting ? 'Starts saving after 4 strokes.' : 'Saving strokes and GPS.'}</div></div>`;
+    <div class="tile"><div class="k">Logging</div><div class="v" style="font-size:20px">${!st.flashOk ? '<span class="danger-text">Not saving</span>' : full ? '<span class="danger-text">Memory full</span>' : waiting ? 'Waiting' : '● Recording'}</div><div class="note">${!st.flashOk ? 'The memory chip isn\'t answering. Update the firmware, or unplug USB and battery for 10 s.' : full ? 'Sync, then clear sensor memory.' : waiting ? 'Starts saving after 4 strokes.' : 'Saving strokes and GPS.'}</div></div>`;
 }
 function gpsTile(g) {
   if (!g) return '';
@@ -2153,7 +2155,8 @@ $('#btnSync').onclick = async () => {
     const recs = await BLE.download(n => { $('#syncBar').style.width = Math.min(100, n / total * 100) + '%'; $('#syncTxt').textContent = `Downloading ${n.toLocaleString('en-GB')} / ${total.toLocaleString('en-GB')} records…`; });
     const ns = recordsToSessions(recs);
     for (const s of ns) await saveSession(s);
-    $('#syncBar').style.width = '100%'; $('#syncTxt').textContent = ns.length ? `Imported ${ns.length} new session${ns.length > 1 ? 's' : ''}.` : 'Everything on the sensor is already in the app.';
+    $('#syncBar').style.width = '100%'; const sh = recordsToSessions.short || { blocks: 0, strokes: 0 };
+    $('#syncTxt').textContent = ns.length ? `Imported ${ns.length} new session${ns.length > 1 ? 's' : ''}.` : sh.strokes ? `Found ${sh.strokes} new stroke${sh.strokes > 1 ? 's' : ''}, but a session needs at least 30 strokes without a ${settings.gapMin}-minute break, so nothing was added yet. Paddle more and sync again.` : recs.some(r => r.type === REC.STROKE) ? 'Everything on the sensor is already in the app.' : 'The sensor has no strokes saved yet. It starts saving after 4 strokes within 20 seconds.';
     if (ns.length) toast(`${ns.length} new session${ns.length > 1 ? 's' : ''} added`);
   } catch (e) { $('#syncTxt').textContent = errFix(e, 'Sync'); }
   syncing = false; $('#btnSync').textContent = 'Sync sessions'; renderSensor();
